@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kristine Levels Up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a cheerful pixel RPG profile; playful, but every number comes from real projects.
+   IDEA: a game profile screen with levelled badges and secret achievements, like a Steam profile.
+   PICTURE: a pixel-art data mage on a night hill who gains a staff, hat, cape and star as she levels.
+   COLOUR and TYPE: deep teal night, coral for EXP, mint for done, rarity colours on badges; Press Start 2P + Inter.
+   LAYOUT: game window, then quest log beside the EXP breakdown, then the badge showcase. */
+:root{color-scheme:dark;--bg:#0d2427;--panel:#163a3e;--panel2:#1d4a4f;--ink:#f3f7f6;--muted:#a7c4c1;--coral:#ff6b4a;--mint:#5fd3c6;--gold:#ffd166;--line:#2b5c61;
+ --common:#a7c4c1;--uncommon:#5fd3c6;--rare:#6ea8ff;--epic:#c58cff;--legendary:#ffd166;--secret:#ff6b4a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.px{font-family:"Press Start 2P",monospace;letter-spacing:.02em}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(14px,3vw,32px) max(4vw,14px) 48px}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;min-height:44px;border:0;border-radius:0;padding:0 16px;font-weight:700;color:#10282b;background:var(--mint);box-shadow:0 4px 0 #2e8f86;transition:transform .08s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #2e8f86}
+button.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+button.warm{background:var(--gold);box-shadow:0 4px 0 #c49a2e}
+button[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+a{color:var(--mint)}
+h3.px{font-size:13px;margin:0 0 16px;line-height:1.5}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* card view: only the character card, for showing inside the portfolio (levelup.html#card) */
+html.card,html.card body{background:#0d2427}html.card .wrap{padding:8px;max-width:none}
+html.card .top,html.card .how,html.card .cols,html.card .show,html.card .toasts,html.card #src{display:none}
+</style>
+<script>if (location.hash === '#card') document.documentElement.classList.add('card');</script>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ===== TOP BAR ===== -->
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-bottom:16px}
+.top h1{font-size:clamp(15px,2.2vw,20px);margin:0;line-height:1.4;margin-right:auto}
+.top a{font-size:15px}
+.how{margin:0 0 18px;color:var(--muted);font-size:15px}
+</style>
+<div class="top"><h1 class="px">Kristine Levels Up</h1><a href="index.html">Back to portfolio</a><a href="https://github.com/kdeungria/kdeungria.github.io/tree/main/projects">Projects on GitHub</a></div>
+<p class="how"><b style="color:var(--ink)">How to play:</b> every project is a quest. Start and finish quests for EXP, level up badges, and find the hidden quests.</p>
+
+<!-- ===== GAME WINDOW ===== -->
+<style>
+.game{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);background:var(--panel);box-shadow:0 0 0 4px var(--line),0 0 0 8px #0a1c1e,0 14px 0 8px #071416}
+.scene{position:relative;min-height:340px;background:linear-gradient(#123033 0%,#1b4a4c 70%,#235c58 100%);overflow:hidden}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.stats{padding:clamp(18px,3vw,32px);display:flex;flex-direction:column;gap:14px}
+.who{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px}
+.who h2{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05}
+.cls{color:var(--gold);font-size:11px;line-height:1.6}
+.lv{display:flex;align-items:center;gap:16px}
+.lv .n{font-size:clamp(34px,5vw,52px);line-height:1;color:var(--coral)}
+.lv small{display:block;color:var(--muted);font-size:14px}
+.bar{position:relative;height:30px;background:#0b2023;box-shadow:inset 0 0 0 3px var(--line)}
+.bar i{position:absolute;left:3px;top:3px;bottom:3px;width:0;background:repeating-linear-gradient(90deg,var(--coral) 0 10px,#ff8a6e 10px 14px);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.bar span{position:absolute;inset:0;display:grid;place-items:center;font-size:10px;text-shadow:0 2px 0 #000,0 0 4px #000}
+.counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.counts div{background:var(--panel2);padding:10px 12px}
+.counts b{display:block;font-size:18px}.counts small{color:var(--muted);font-size:13px}
+.src{font-size:13px;color:var(--muted);margin:0}
+@media(max-width:760px){.game{grid-template-columns:1fr}.scene{min-height:260px}}
+</style>
+<section class="game" aria-label="Character status">
+ <div class="scene"><canvas id="cv" aria-label="Pixel-art character that changes as the level goes up"></canvas></div>
+ <div class="stats">
+  <div class="who"><h2>Kristine</h2><span class="cls px" id="cls">Data Apprentice</span></div>
+  <div class="lv"><span class="n px" id="lvN">1</span><div><b id="lvT">Level 1</b><small id="toNext"></small></div></div>
+  <div class="bar" role="progressbar" aria-label="EXP toward next level" id="barW"><i id="barI"></i><span class="px" id="barT"></span></div>
+  <div class="counts">
+   <div><b id="cTot">0</b><small>Total EXP</small></div>
+   <div><b id="cBadge">0</b><small>Badge levels</small></div>
+   <div><b id="cHid">0</b><small>Hidden found</small></div>
+  </div>
+  <p class="src" id="src">Loading quests…</p>
+ </div>
+</section>
+
+<!-- ===== QUEST LOG + EXP BREAKDOWN ===== -->
+<style>
+.cols{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(18px,3vw,32px);margin-top:44px}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:start;background:var(--panel);padding:16px 18px;margin-bottom:12px;border-left:6px solid var(--coral)}
+.q.done{border-left-color:var(--mint)}
+.q h4{margin:0 0 4px;font-size:18px;line-height:1.3}
+.q .desc{margin:0 0 8px;color:var(--ink);opacity:.86;font-size:15px}
+.q .meta{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:13px;color:var(--muted)}
+.q .st{font-weight:700;color:var(--coral)}.q.done .st{color:var(--mint)}
+.q .xp{font-size:16px;color:var(--gold);text-align:right;white-space:nowrap;padding-top:4px}
+.q .next{grid-column:1/-1;margin:0;font-size:14px;background:#0f2e31;padding:8px 12px;border-left:3px solid var(--gold)}
+.q .next b{color:var(--gold)}
+.q .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.q .acts button{min-height:40px;font-size:14px}
+form.add{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin-top:8px;background:var(--panel);padding:14px}
+input,select,textarea{min-height:44px;background:#0b2023;color:var(--ink);border:2px solid var(--line);padding:8px 10px}
+.side>section{background:var(--panel);padding:18px;margin-bottom:18px}
+.src-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.src-row b{color:var(--gold);white-space:nowrap}
+.hint{font-size:13px;color:var(--muted);margin:8px 0 0}
+.rules{margin:0;padding-left:18px;font-size:14px;color:var(--muted)}.rules li{margin:4px 0}
+@media(max-width:820px){.cols{grid-template-columns:1fr}form.add{grid-template-columns:1fr}}
+</style>
+<div class="cols">
+ <div>
+  <h3 class="px">Quest log</h3>
+  <div id="quests"></div>
+  <form class="add" id="addF">
+   <input id="addT" placeholder="New quest, e.g. Sales forecast" aria-label="New quest title" required>
+   <select id="addS" aria-label="Status"><option>In progress</option><option>Finished</option></select>
+   <button>Add quest</button>
+  </form>
+  <p class="hint" id="addHint">Quests you add here are saved in this browser only. Project folders in the GitHub repo appear on their own.</p>
+ </div>
+ <div class="side">
+  <section>
+   <h3 class="px">Where your EXP comes from</h3>
+   <div id="breakdown"></div>
+   <p class="hint">Like Steam, badges level up as you go, and each new badge level pays EXP. Hidden quests stay secret until you find them.</p>
+  </section>
+  <section>
+   <h3 class="px">Quest rewards</h3>
+   <ul class="rules" id="rules"></ul>
+  </section>
+ </div>
+</div>
+
+<!-- ===== BADGE SHOWCASE ===== -->
+<style>
+.show{margin-top:28px}
+.show-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px}
+.show-head p{margin:0 0 16px;color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.bd{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;background:var(--panel);padding:14px;border-top:3px solid var(--rc,var(--line))}
+.bd svg{width:56px;height:56px;image-rendering:pixelated;background:#0b2023;padding:6px;box-shadow:inset 0 0 0 2px var(--rc,var(--line))}
+.bd h4{margin:0;font-size:16px;line-height:1.3}
+.bd .rar{font-size:9px;color:var(--rc);line-height:1.8}
+.bd p{margin:2px 0 6px;font-size:13px;color:var(--muted)}
+.pips{display:flex;gap:4px;margin-bottom:6px}.pips i{width:16px;height:6px;background:#0b2023;box-shadow:inset 0 0 0 1px var(--line)}.pips i.on{background:var(--rc)}
+.bd small{font-size:12px;color:var(--muted)}
+.bd.locked{opacity:.55}.bd.locked svg{filter:grayscale(1)}
+.bd.secret{background:repeating-linear-gradient(135deg,#132f33 0 10px,#163a3e 10px 20px)}
+</style>
+<section class="show">
+ <div class="show-head"><h3 class="px">Badges</h3><p id="bSum"></p></div>
+ <div class="grid" id="badges"></div>
+ <div class="show-head" style="margin-top:28px"><h3 class="px">Hidden quests</h3><p id="hSum"></p></div>
+ <div class="grid" id="hidden"></div>
+</section>
+</div>
+
+<!-- ===== CONTINUE-QUEST DIALOG ===== -->
+<style>
+.pop{position:fixed;inset:0;display:none;place-items:center;background:rgba(5,15,16,.75);z-index:10;padding:16px}
+.pop.on{display:grid}
+.pop>div{background:var(--panel);box-shadow:0 0 0 4px var(--gold),0 0 0 8px #0a1c1e;padding:26px 24px;width:min(480px,100%);animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+.pop h2{color:var(--gold);font-size:clamp(14px,3vw,18px);margin:0 0 12px;line-height:1.5}
+.pop p{margin:0 0 14px}
+.pop textarea{width:100%;min-height:96px;resize:vertical}
+.sizes{border:0;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sizes legend{margin:0 0 6px;padding:0}
+.sizes label{cursor:pointer}.sizes input{position:absolute;opacity:0;min-height:0}
+.sizes span{display:block;height:100%;padding:10px;background:#0b2023;box-shadow:inset 0 0 0 2px var(--line);font-size:14px;line-height:1.35}
+.sizes b{display:block;font-size:14px}.sizes small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.sizes input:checked+span{box-shadow:inset 0 0 0 3px var(--gold);background:#1d3f33}
+.sizes input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:480px){.sizes{grid-template-columns:1fr}}
+.q .next small{color:var(--muted);margin-left:6px}
+.pop .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.pop.center>div{text-align:center}.pop.center .row{justify-content:center}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:12;width:100%;height:100%}
+.toasts{position:fixed;right:16px;bottom:16px;z-index:11;display:grid;gap:10px;width:min(340px,calc(100% - 32px))}
+.toast{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;background:#0f2e31;padding:12px;box-shadow:0 0 0 2px var(--rc,var(--gold)),0 10px 30px rgba(0,0,0,.5);animation:slide .4s ease-out}
+.toast svg{width:44px;height:44px;image-rendering:pixelated}
+.toast small{display:block;font-size:9px;color:var(--rc,var(--gold));line-height:1.8}
+.toast b{font-size:15px}
+@keyframes slide{from{transform:translateY(30px);opacity:0}}
+</style>
+<div class="pop" id="cont" role="dialog" aria-modal="true" aria-labelledby="contH">
+ <div>
+  <h2 class="px" id="contH">How would you like to continue?</h2>
+  <p id="contP"></p>
+  <label for="contT" class="hint" style="display:block;margin:0 0 6px">What will you add to this project?</label>
+  <textarea id="contT" placeholder="e.g. Add a 2024 refresh of the data and a page on emergency visits"></textarea>
+  <fieldset class="sizes"><legend class="hint">How big is it? You get this EXP when you finish it again.</legend>
+   <label><input type="radio" name="sz" value="small"><span><b>Side quest</b> +3 EXP<small>A small fix or tweak</small></span></label>
+   <label><input type="radio" name="sz" value="medium"><span><b>Quest</b> +5 EXP<small>A new section or analysis</small></span></label>
+   <label><input type="radio" name="sz" value="big"><span><b>Epic quest</b> +10 EXP<small>New data, a model or a dashboard</small></span></label>
+  </fieldset>
+  <p class="hint" id="sugg" style="margin:6px 0 0"></p>
+  <div class="row"><button id="contGo" class="warm" disabled>Continue the quest</button><button id="contX" class="ghost">Cancel</button></div>
+ </div>
+</div>
+<div class="pop center" id="pop" role="dialog" aria-modal="true" aria-labelledby="popH"><div><h2 class="px" id="popH">Level up!</h2><p id="popP"></p><div class="row"><button id="popB">Keep going</button></div></div></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<canvas id="fx"></canvas>
+
+<script>
+{
+/* ================= SETTINGS (edit these) =================
+   SHEET_API: the Project Tracker's Web app URL (ends in /exec). With it, quests, statuses and
+   descriptions come from the Google Sheet. Without it, quests come from the GitHub repo. */
+const SHEET_API = '';
+const CARD = location.hash === '#card';
+const REPO = 'kdeungria/kdeungria.github.io', BRANCH = 'main';
+const DEFAULT_QUESTS = [
+  { folder: 'healthcare-analytics', title: 'Hospital Care Quality and Efficiency Analytics', status: 'Finished', src: 'repo',
+    desc: 'An end-to-end healthcare analytics project: Synthea synthetic patient data, modelled in PostgreSQL, orchestrated with Python, and reported in Power BI.' },
+  { folder: 'recipe-comment-bot', title: 'Recipe Comment Bot', status: 'In progress', src: 'repo',
+    desc: 'A bot that answers the common questions in a recipe comment section automatically, with an analytics dashboard showing what readers actually ask.' }
+];
+// Quest rewards: EXP for each project by status
+const QUEST_EXP = { 'In progress': 1, 'Finished': 10 };
+// Badges level up like Steam: each tier reached pays its EXP. Topic badges count projects whose
+// folder, title or description contains one of the words.
+const BADGES = [
+  { id: 'start', name: 'Quest Starter', what: 'Projects in the log', tiers: [1, 3, 5, 10, 20], exp: 5, icon: 'flag', count: s => s.list.length },
+  { id: 'finish', name: 'Quest Finisher', what: 'Projects finished', tiers: [1, 3, 5, 10, 20], exp: 10, icon: 'check', count: s => s.list.filter(isDone).length },
+  { id: 'health', name: 'Healer', what: 'Healthcare projects', tiers: [1, 2, 3, 5, 8], exp: 5, icon: 'cross', words: 'health, hospital, patient, clinic, medical' },
+  { id: 'words', name: 'Wordsmith', what: 'Text, language or chatbot projects', tiers: [1, 2, 3, 5, 8], exp: 5, icon: 'chat', words: 'nlp, text, language, comment, chat, bot, review, sentiment' },
+  { id: 'viz', name: 'Storyteller', what: 'Dashboard and visualisation projects', tiers: [1, 2, 3, 5, 8], exp: 5, icon: 'bars', words: 'dashboard, power bi, tableau, visuali, chart, report' },
+  { id: 'cast', name: 'Forecaster', what: 'Forecasting and prediction projects', tiers: [1, 2, 3, 5, 8], exp: 5, icon: 'arrow', words: 'forecast, predict, time series, demand, regression' }
+];
+// Hidden quests: shown as ??? until found
+const HIDDEN = [
+  { id: 'sweet', name: 'Sweet Tooth', what: 'Build a project about baking or recipes', exp: 10, icon: 'cake', test: s => s.list.some(q => hasWord(q, 'bake, baking, recipe, cake, pastry, dessert, bread, cookie')) },
+  { id: 'comeback', name: 'Comeback Kid', what: 'Continue a quest you had already finished', exp: 10, icon: 'loop', test: s => s.log.some(e => e.type === 'continue') },
+  { id: 'planner', name: 'Master Planner', what: 'Write 3 plans to continue quests', exp: 15, icon: 'scroll', test: s => s.log.filter(e => e.type === 'continue').length >= 3 },
+  { id: 'owl', name: 'Night Owl', what: 'Finish a quest between midnight and 4 am', exp: 10, icon: 'moon', test: s => s.log.some(e => e.type === 'finish' && new Date(e.at).getHours() < 4) },
+  { id: 'weekend', name: 'Weekend Warrior', what: 'Finish a quest on a Saturday or Sunday', exp: 10, icon: 'sun', test: s => s.log.some(e => e.type === 'finish' && [0, 6].includes(new Date(e.at).getDay())) },
+  { id: 'clear', name: 'Full Clear', what: 'Finish every quest in a log of 3 or more', exp: 20, icon: 'crown', test: s => s.list.length >= 3 && s.list.every(isDone) }
+];
+const LEVELS = [0, 10, 25, 45, 70, 100, 140, 190, 250, 320, 400, 500];
+const CLASSES = [[1, 'Data Apprentice'], [2, 'SQL Squire'], [3, 'Query Mage'], [5, 'Dashboard Knight'], [8, 'Insight Sage'], [11, 'Data Archmage']];
+const RARITY = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'];
+
+/* ================= state ================= */
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('kdu-lv-' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('kdu-lv-' + k, JSON.stringify(v)); } catch (e) {} }
+};
+let quests = JSON.parse(JSON.stringify(DEFAULT_QUESTS)), sheetMode = false, loaded = false;
+const overrides = store.get('status', {});   // status changes made in this browser
+const manual = store.get('manual', []);      // quests added on this page
+const log = store.get('log', []);            // {type:'finish'|'continue', folder, at, note}
+let got = store.get('got', null);            // unlocked badge tiers and hidden quests, for toasts
+let lastLevel = store.get('level', 0);
+const ever = store.get('ever', {});         // projects finished at least once: their EXP is kept, like Steam
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const isDone = q => /finish/i.test(q.status);
+const hay = q => (q.folder + ' ' + q.title + ' ' + (q.desc || '')).toLowerCase().replace(/[-_]/g, ' ');
+const hasWord = (q, w) => w.split(',').map(x => x.trim()).filter(Boolean).some(x => hay(q).includes(x));
+function all() {
+  return quests.concat(manual.map(m => ({ ...m, src: 'manual' })))
+    .map(q => ({ ...q, status: overrides[q.folder] || q.status }));
+}
+function tierOf(b, s) { const n = b.count ? b.count(s) : s.list.filter(q => hasWord(q, b.words)).length; return { n, t: b.tiers.filter(x => n >= x).length }; }
+function levelOf(xp) {
+  let i = 0; while (i + 1 < LEVELS.length && xp >= LEVELS[i + 1]) i++;
+  let lv = i + 1, floor = LEVELS[i], next = LEVELS[i + 1];
+  if (next === undefined) { const k = Math.floor((xp - floor) / 120); lv += k; floor += k * 120; next = floor + 120; }
+  return { lv, floor, next };
+}
+
+/* ================= pixel icons (7x7) ================= */
+const ICONS = {
+  flag: ['.#.....', '.####..', '.#####.', '.####..', '.#.....', '.#.....', '###....'],
+  check: ['.......', '......#', '.....##', '#...##.', '##.##..', '.###...', '..#....'],
+  cross: ['..###..', '..###..', '#######', '#######', '#######', '..###..', '..###..'],
+  chat: ['#######', '#.....#', '#.#.#.#', '#.....#', '#######', '.##....', '.#.....'],
+  bars: ['.....#.', '.....#.', '...#.#.', '...#.#.', '.#.#.#.', '.#.#.#.', '#######'],
+  arrow: ['...####', '.....##', '....#.#', '...#..#', '#.#....', '.#.....', '.......'],
+  cake: ['...#...', '..###..', '.#####.', '#######', '#.#.#.#', '#######', '.#####.'],
+  loop: ['.####..', '#....#.', '#...###', '#....#.', '#......', '#....#.', '.####..'],
+  scroll: ['######.', '#....##', '#.###.#', '#.....#', '#.###.#', '#.....#', '#######'],
+  moon: ['..###..', '.##....', '##.....', '##.....', '##.....', '.##....', '..###..'],
+  sun: ['#..#..#', '.#####.', '.#####.', '#######', '.#####.', '.#####.', '#..#..#'],
+  crown: ['#..#..#', '##.#.##', '#######', '#######', '#.#.#.#', '#######', '.......'],
+  hidden: ['.#####.', '##...##', '.....##', '...##..', '...#...', '.......', '...#...']
+};
+function icon(name, col) {
+  const rows = ICONS[name] || ICONS.hidden; let r = '';
+  rows.forEach((row, y) => row.split('').forEach((c, x) => { if (c === '#') r += `<rect x="${x}" y="${y}" width="1" height="1"/>`; }));
+  return `<svg viewBox="0 0 7 7" fill="${col}" aria-hidden="true" shape-rendering="crispEdges">${r}</svg>`;
+}
+const rc = t => ['var(--line)', 'var(--common)', 'var(--uncommon)', 'var(--rare)', 'var(--epic)', 'var(--legendary)'][t];
+
+/* ================= render ================= */
+function render(celebrate) {
+  const list = all(), s = { list, log };
+  list.forEach(q => { if (isDone(q)) ever[q.folder] = true; });
+  const earned = q => isDone(q) || ever[q.folder];
+  const extra = q => log.filter(e => e.type === 'continue' && e.folder === q.folder && e.done).reduce((a, e) => a + (e.exp || 0), 0);
+  const questExp = list.reduce((a, q) => a + (QUEST_EXP[earned(q) ? 'Finished' : 'In progress'] || 0) + extra(q), 0);
+  const bState = BADGES.map(b => { const r = tierOf(b, s); return { b, n: r.n, t: Math.max(r.t, (got && got['b-' + b.id]) || 0) }; });
+  const badgeExp = bState.reduce((a, x) => a + x.t * x.b.exp, 0);
+  const hState = HIDDEN.map(h => ({ h, on: !!h.test(s) }));
+  const hidExp = hState.reduce((a, x) => a + (x.on ? x.h.exp : 0), 0);
+  const total = questExp + badgeExp + hidExp, L = levelOf(total);
+  const cls = CLASSES.filter(c => L.lv >= c[0]).pop()[1];
+
+  $('lvN').textContent = L.lv; $('lvT').textContent = 'Level ' + L.lv; $('cls').textContent = cls;
+  $('toNext').textContent = (L.next - total) + ' EXP to level ' + (L.lv + 1);
+  const pct = (total - L.floor) / (L.next - L.floor);
+  $('barI').style.width = 'calc(' + (pct * 100).toFixed(1) + '% - ' + (6 * pct).toFixed(1) + 'px)';
+  $('barT').textContent = (total - L.floor) + ' / ' + (L.next - L.floor) + ' EXP';
+  $('barW').setAttribute('aria-valuenow', Math.round(pct * 100));
+  $('cTot').textContent = total;
+  $('cBadge').textContent = bState.reduce((a, x) => a + x.t, 0);
+  $('cHid').textContent = hState.filter(x => x.on).length + ' / ' + HIDDEN.length;
+
+  $('breakdown').innerHTML = [['Quests', questExp], ['Badge levels', badgeExp], ['Hidden quests', hidExp]]
+    .map(r => `<div class="src-row"><span>${r[0]}</span><b class="px">+${r[1]}</b></div>`).join('');
+  $('rules').innerHTML = Object.entries(QUEST_EXP).map(([k, v]) => `<li>${k}: +${v} EXP per project</li>`).join('') +
+    '<li>Continuing a finished quest: +3 (side quest), +5 (quest) or +10 (epic quest) when you finish it again</li><li>Badge levels: +5 or +10 EXP each</li><li>Hidden quests: +10 to +20 EXP each</li><li>EXP and badge levels are never taken away, even when you continue a finished quest</li>';
+
+  $('quests').innerHTML = list.length ? list.map((q, i) => {
+    const d = isDone(q), base = QUEST_EXP[earned(q) ? 'Finished' : 'In progress'] || 0, more = extra(q), ex = base + more;
+    const plan = log.filter(e => e.type === 'continue' && e.folder === q.folder).pop();
+    const cont = log.filter(e => e.type === 'continue' && e.folder === q.folder && e.done).length;
+    return `<article class="q${d ? ' done' : ''}">
+      <div><h4>${esc(q.title)}</h4>${q.desc ? `<p class="desc">${esc(q.desc)}</p>` : ''}
+        <div class="meta"><span class="st">${d ? 'Cleared' : 'In progress'}</span><span>${d ? 'Finished' : ever[q.folder] ? 'Finished before, EXP kept' : 'Started'} +${base}</span>${more ? `<span>${cont} continuation${cont > 1 ? 's' : ''} +${more}</span>` : ''}</div></div>
+      <div class="xp px">+${ex}</div>
+      ${plan && !d && !plan.done ? `<p class="next"><b>Next:</b> ${esc(plan.note)}<small>${esc(SIZES[plan.size]?.name || 'Quest')} · +${plan.exp || 0} EXP when finished</small></p>` : ''}
+      <div class="acts"><button type="button" class="${d ? 'warm' : ''}" data-i="${i}">${d ? 'Continue the quest' : 'Mark finished'}</button>
+      ${q.src === 'manual' ? `<button type="button" class="ghost" data-del="${esc(q.folder)}">Remove</button>`
+        : `<a href="https://github.com/${REPO}/tree/${BRANCH}/projects/${encodeURIComponent(q.folder)}">See project</a>`}</div></article>`;
+  }).join('') : '<p class="hint">No quests yet. Add your first one below.</p>';
+  $('quests').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const q = list[+b.dataset.i]; isDone(q) ? openContinue(q) : finish(q); });
+  $('quests').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    const k = manual.findIndex(m => m.folder === b.dataset.del); if (k > -1) { manual.splice(k, 1); store.set('manual', manual); render(true); }
+  });
+
+  $('badges').innerHTML = bState.map(({ b, n, t }) => {
+    const next = b.tiers[t], c = rc(t);
+    return `<div class="bd${t ? '' : ' locked'}" style="--rc:${c}">${icon(b.icon, t ? c : '#5c7f7c')}
+      <div><span class="rar px">${t ? 'Level ' + t + ' · ' + RARITY[t - 1] : 'Not earned yet'}</span><h4>${b.name}</h4><p>${b.what}</p>
+      <div class="pips">${b.tiers.map((_, k) => `<i class="${k < t ? 'on' : ''}"></i>`).join('')}</div>
+      <small>${next === undefined ? 'Max level reached' : n + ' / ' + next + ' to level ' + (t + 1) + ' · +' + b.exp + ' EXP'}</small></div></div>`;
+  }).join('');
+  $('bSum').textContent = bState.filter(x => x.t).length + ' of ' + BADGES.length + ' badges earned';
+
+  const hiddenLeft = hState.filter(x => !x.on).length;
+  $('hidden').innerHTML = hState.map(({ h, on }) => on
+    ? `<div class="bd" style="--rc:var(--secret)">${icon(h.icon, 'var(--secret)')}<div><span class="rar px">Secret · found</span><h4>${h.name}</h4><p>${h.what}</p><small>+${h.exp} EXP</small></div></div>`
+    : `<div class="bd secret locked">${icon('hidden', '#5c7f7c')}<div><span class="rar px" style="color:var(--muted)">Hidden quest</span><h4>???</h4><p>Keep building to reveal it.</p></div></div>`).join('');
+  $('hSum').textContent = hiddenLeft ? hiddenLeft + ' hidden quest' + (hiddenLeft > 1 ? 's' : '') + ' left to find' : 'All hidden quests found';
+
+  drawLv = L.lv;
+  // toasts for new badge levels and hidden quests (quiet on the very first visit)
+  const now = {}; bState.forEach(x => now['b-' + x.b.id] = x.t); hState.forEach(x => now['h-' + x.h.id] = x.on ? 1 : 0);
+  if (got && loaded && !CARD) {
+    bState.forEach(x => { if (x.t > (got['b-' + x.b.id] || 0)) toast(x.b.icon, rc(x.t), 'Badge level ' + x.t + ' · +' + x.b.exp + ' EXP', x.b.name); });
+    hState.forEach(x => { if (x.on && !got['h-' + x.h.id]) toast(x.h.icon, 'var(--secret)', 'Hidden quest found · +' + x.h.exp + ' EXP', x.h.name); });
+  }
+  if (loaded && !CARD) { got = now; store.set('got', got); store.set('ever', ever); }
+  if (celebrate && loaded && !CARD && lastLevel && L.lv > lastLevel) levelUp(L.lv, cls);
+  if (loaded && !CARD) { lastLevel = L.lv; store.set('level', L.lv); }
+  sendHeight();
+}
+
+function setStatus(q, st) {
+  if (q.src === 'manual') { const m = manual.find(x => x.folder === q.folder); if (m) m.status = st; store.set('manual', manual); }
+  else { overrides[q.folder] = st; store.set('status', overrides); }
+}
+function finish(q) {
+  setStatus(q, 'Finished');
+  const open = log.filter(e => e.type === 'continue' && e.folder === q.folder && !e.done).pop();
+  if (open) { open.done = true; open.doneAt = Date.now(); }
+  log.push({ type: 'finish', folder: q.folder, at: Date.now() }); store.set('log', log); render(true);
+}
+
+/* ================= continue the quest ================= */
+const SIZES = { small: { name: 'Side quest', exp: 3 }, medium: { name: 'Quest', exp: 5 }, big: { name: 'Epic quest', exp: 10 } };
+let contQ = null, lastFocus = null, picked = false;
+// Suggests a size from the plan: bigger words and longer plans suggest a bigger quest.
+function suggest(t) {
+  const x = t.toLowerCase(), tasks = x.split(/,|;|\band\b|\n/).filter(p => p.trim().length > 2).length;
+  if (/\b(new (data|dataset|model)|machine learning|predict|forecast|dashboard|pipeline|deploy|rebuild|scrape|api)\b/.test(x) || x.length >= 140 || tasks >= 4) return 'big';
+  if (/\b(fix|typo|rename|tidy|clean up|update the readme|colou?r|label|small)\b/.test(x) && x.length < 80 && tasks < 2) return 'small';
+  if (x.length >= 45 || tasks >= 2 || /\b(add|new|page|chart|analysis|section|test)\b/.test(x)) return 'medium';
+  return 'small';
+}
+function pick(v) { document.querySelectorAll('input[name=sz]').forEach(r => r.checked = r.value === v); }
+function openContinue(q) {
+  contQ = q; lastFocus = document.activeElement; picked = false;
+  $('contP').textContent = '"' + q.title + '" is cleared. Write down what you will add before reopening it.';
+  $('contT').value = ''; $('contGo').disabled = true; pick(''); $('sugg').textContent = 'Write your plan and I will suggest a size.';
+  $('cont').classList.add('on'); $('contT').focus();
+}
+document.querySelectorAll('input[name=sz]').forEach(r => r.onchange = () => { picked = true; $('sugg').textContent = 'You picked ' + SIZES[r.value].name + '.'; });
+function closeContinue() { $('cont').classList.remove('on'); contQ = null; if (lastFocus) lastFocus.focus(); }
+$('contT').oninput = () => {
+  const t = $('contT').value.trim(); $('contGo').disabled = t.length < 3;
+  if (!picked && t.length >= 3) { const v = suggest(t); pick(v); $('sugg').textContent = 'Suggested: ' + SIZES[v].name + ', based on your plan. Change it if it is bigger or smaller.'; }
+};
+$('contX').onclick = closeContinue;
+$('contGo').onclick = () => {
+  const note = $('contT').value.trim(); if (!contQ || note.length < 3) return;
+  const sz = (document.querySelector('input[name=sz]:checked') || {}).value || suggest(note);
+  setStatus(contQ, 'In progress'); log.push({ type: 'continue', folder: contQ.folder, at: Date.now(), note, size: sz, exp: SIZES[sz].exp, done: false }); store.set('log', log);
+  closeContinue(); render(true);
+};
+$('cont').addEventListener('click', e => { if (e.target === $('cont')) closeContinue(); });
+
+$('addF').onsubmit = e => {
+  e.preventDefault(); const t = $('addT').value.trim(); if (!t) return;
+  manual.push({ folder: 'manual-' + Date.now(), title: t, status: $('addS').value, desc: '' }); store.set('manual', manual);
+  if ($('addS').value === 'Finished') { log.push({ type: 'finish', folder: manual[manual.length - 1].folder, at: Date.now() }); store.set('log', log); }
+  $('addT').value = ''; render(true);
+};
+
+/* tell the portfolio how tall the card is */
+function sendHeight() {
+  if (!CARD || parent === window) return;
+  const g = document.querySelector('.game'); if (!g) return;
+  const h = Math.ceil(g.getBoundingClientRect().bottom + window.scrollY + 24);   // card plus its shadow
+  try { parent.postMessage({ klu: 'height', h }, '*'); } catch (e) {}
+}
+addEventListener('resize', sendHeight); addEventListener('load', sendHeight);
+if (CARD) { const cardRO = new ResizeObserver(sendHeight); cardRO.observe(document.querySelector('.game')); }
+
+/* ================= toasts + level up ================= */
+function toast(ic, col, small, name) {
+  const el = document.createElement('div'); el.className = 'toast'; el.style.setProperty('--rc', col);
+  el.innerHTML = icon(ic, col) + `<div><small class="px">${esc(small)}</small><b>${esc(name)}</b></div>`;
+  $('toasts').appendChild(el); setTimeout(() => el.remove(), 4200);
+}
+const fx = $('fx'); let bits = [];
+function levelUp(lv, cls) {
+  $('popH').textContent = 'Level up! Lv ' + lv; $('popP').textContent = 'Kristine is now a ' + cls + '.';
+  $('pop').classList.add('on'); $('popB').focus();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const W = innerWidth, H = innerHeight; fx.width = W; fx.height = H;
+  bits = Array.from({ length: 120 }, () => ({ x: W / 2, y: H / 2, vx: (Math.random() - .5) * 14, vy: -Math.random() * 14 - 4, c: ['#ffd166', '#ff6b4a', '#5fd3c6', '#ffffff'][Math.floor(Math.random() * 4)], life: 90 }));
+  const step = () => {
+    const x = fx.getContext('2d'); x.clearRect(0, 0, W, H);
+    bits.forEach(b => { b.x += b.vx; b.y += b.vy; b.vy += .45; b.life--; x.fillStyle = b.c; x.fillRect(b.x, b.y, 6, 6); });
+    bits = bits.filter(b => b.life > 0 && b.y < H + 10); if (bits.length) requestAnimationFrame(step); else x.clearRect(0, 0, W, H);
+  };
+  step();
+}
+$('popB').onclick = () => $('pop').classList.remove('on');
+addEventListener('keydown', e => { if (e.key === 'Escape') { $('pop').classList.remove('on'); if (contQ) closeContinue(); } });
+
+/* ================= pixel hero ================= */
+const BASE = [
+  '....................', '........HHHH........', '.......HHHHHH.......', '.......aaaaaa.......', '...nHHHHHHHHHHHHn...',
+  '....hhhhhhhhhhhh....', '....hhsssssssshh....', '....hhsesssseshh....', '....hhsssssssshh....', '....hhsssmmssshh....',
+  '....hhhsssssshhh....', '...hhgggllllggghh...', '...hhgggllllggghh...', '...hggggllllgggggh..', '...gggggllllgggogg..',
+  '...gggggllllggggggg.', '...ssgggggggggggss..', '.....pppppppppp.....', '.....pppppppppp.....', '.....pppp..pppp.....',
+  '.....pppp..pppp.....', '....ffff....ffff....', '....xxxx....xxxx....', '....................'];
+// her horse companion (joins at level 5)
+const HORSE = [
+  '..............DD..', '.............DBBB.', '............DBBWBB', '...........DBBBWBB', '..........DBBBqqWB', '.........DBBBB.BBB',
+  '.DBBBSSSSBBBBB....', 'DBBBBSSSSBBBBB....', 'DBBBBBBBBBBBBB....', 'D.BBBBBBBBBBBB....', 'D..BBBBBBBBBBB....',
+  '...BB......BB.....', '...BB......BB.....', '...BB......BB.....', '...kk......kk.....'];
+const PAL = { H: '#e3c27a', n: '#b8954f', a: '#7a5a32', h: '#1f1612', s: '#f3d2b6', e: '#1a1a1a', m: '#c96a5a',
+  g: '#1f5a43', l: '#a9c7e8', o: '#e89a3a', w: '#ece6d8', p: '#1d2b5a', f: '#2a2f4a', x: '#ff7a3a',
+  k: '#8a5a2b', c: '#ffd166', d: '#5fd3c6', y: '#ffd166', G: '#ffd166', v: '#6b4a2b',
+  B: '#7a4524', D: '#3b2314', W: '#f4efe6', q: '#2e6fd8', S: '#5a6b5e' };
+function sprite(lv) {
+  const g = BASE.map(r => r.split(''));
+  const set = (x, y, c, onlyEmpty) => { if (g[y] && x >= 0 && x < 20 && (!onlyEmpty || g[y][x] === '.')) g[y][x] = c; };
+  [[7, 11], [8, 12], [9, 13], [10, 14], [11, 15], [12, 16]].forEach(([x, y]) => set(x, y, 'w'));   // bag strap
+  if (lv >= 2) { for (let y = 9; y <= 22; y++) set(18, y, 'k'); [[17, 7, 8], [18, 5, 8], [19, 6, 8]].forEach(([x, a, b]) => { for (let y = a; y <= b; y++) set(x, y, x === 18 ? 'd' : 'c'); }); }
+  if (lv >= 3) { set(12, 17, 'v'); set(13, 17, 'v'); set(12, 18, 'v'); set(13, 18, 'v'); }        // satchel
+  if (lv >= 4) for (let x = 7; x <= 12; x++) set(x, 3, 'G');                                        // gold hat band
+  if (lv >= 8) { set(9, 0, 'y'); set(10, 0, 'y'); set(4, 2, 'y'); set(15, 2, 'y'); }               // star and sparkles
+  return g;
+}
+const cv = $('cv'); let drawLv = 1; const t0 = performance.now();
+const stars = Array.from({ length: 40 }, (_, i) => [((i * 97) % 100) / 100, ((i * 53) % 60) / 100, (i % 3) + 1]);
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(t) {
+  const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1;
+  if (cv.width !== Math.round(r.width * d) || cv.height !== Math.round(r.height * d)) { cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); }
+  const x = cv.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.imageSmoothingEnabled = false;
+  const W = r.width, H = r.height, tw = (t - t0) / 1000; x.clearRect(0, 0, W, H);
+  stars.forEach(([sx, sy, s], i) => { x.globalAlpha = .35 + .35 * Math.sin(tw * 1.5 + i); x.fillStyle = '#e8fffb'; x.fillRect(Math.round(sx * W), Math.round(sy * H * .7), s, s); });
+  x.globalAlpha = 1;
+  const ground = H * .8; x.fillStyle = '#2f7a62'; x.fillRect(0, ground, W, H - ground);
+  x.fillStyle = '#3d9474'; for (let gx = 0; gx < W; gx += 12) x.fillRect(gx, ground, 6, 4);
+  const horse = drawLv >= 5, span = horse ? 40 : 28;
+  const px = Math.max(3, Math.floor(Math.min(W / span, (H * .74) / 24)));
+  const bob = still ? 0 : Math.round(Math.sin(tw * 2.2) * 1.2);
+  const g = sprite(drawLv), ox = Math.round(W / 2 - (horse ? 1 : 10) * px), oy = Math.round(ground - 23 * px) + bob * Math.max(1, px / 4);
+  const paint = (grid, gx, gy) => grid.forEach((row, yy) => row.split ? row.split('').forEach((c, xx) => { if (c !== '.') { x.fillStyle = PAL[c]; x.fillRect(gx + xx * px, gy + yy * px, px, px); } })
+    : row.forEach((c, xx) => { if (c !== '.') { x.fillStyle = PAL[c]; x.fillRect(gx + xx * px, gy + yy * px, px, px); } }));
+  x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect(ox + 4 * px, ground - px * .4, 12 * px, px * .8);
+  if (horse) {
+    const hx = ox - 19 * px, hb = still ? 0 : Math.round(Math.sin(tw * 1.6 + 1) * 1) * Math.max(1, px / 4);
+    x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect(hx + px, ground - px * .4, 14 * px, px * .8);
+    paint(HORSE, hx, Math.round(ground - 15 * px) + hb);
+  }
+  paint(g, ox, oy);
+  x.fillStyle = '#e8fffb'; x.font = '10px "Press Start 2P", monospace'; x.fillText('LV ' + drawLv, 14, 24);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ================= load quests: Google Sheet first, then the GitHub repo ================= */
+function firstPara(md) {
+  let p = [], inCode = false, seenTitle = false;
+  for (const l of md.split(/\r?\n/)) {
+    if (/^\s*```/.test(l)) { inCode = !inCode; continue; } if (inCode) continue;
+    if (/^\s*#\s/.test(l)) { seenTitle = true; continue; }
+    if (!seenTitle) continue;
+    if (/^\s*(#|!\[|\||>|-{3,}|\[!\[)/.test(l) || !l.trim()) { if (p.length) break; continue; }
+    if (/^\s*\**\s*(dataset|data set|data source|data)\s*\**\s*:/i.test(l)) continue;
+    p.push(l);
+  }
+  return p.join(' ').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*_`]/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+}
+async function load() {
+  let note = 'Showing the saved quest list.';
+  try {
+    if (SHEET_API) {
+      const data = await (await fetch(SHEET_API)).json();
+      const rows = (data.projects || []).filter(p => p.folder);
+      if (rows.length) {
+        quests = rows.map(p => ({ folder: String(p.folder), title: String(p.title || p.folder), status: String(p.status || 'In progress'), desc: String(p.description || ''), src: 'repo' }));
+        sheetMode = true; note = 'Quests come from the Project Tracker sheet. Status changes here are saved in this browser; update the sheet to make them official.';
+      }
+    } else {
+      const r = await fetch(`https://api.github.com/repos/${REPO}/contents/projects?ref=${BRANCH}`);
+      if (r.ok) {
+        const dirs = (await r.json()).filter(x => x.type === 'dir').map(x => x.name);
+        const fresh = dirs.filter(n => !quests.some(q => q.folder === n));
+        const added = await Promise.all(fresh.map(async n => {
+          let md = ''; try { const m = await fetch(`https://raw.githubusercontent.com/${REPO}/${BRANCH}/projects/${encodeURIComponent(n)}/README.md`); if (m.ok) md = await m.text(); } catch (e) {}
+          const t = (md.match(/^\s*#\s+(.+)$/m) || [])[1];
+          return { folder: n, title: t ? t.replace(/[*_`]/g, '').trim() : n.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()), status: 'In progress', desc: firstPara(md), src: 'repo' };
+        }));
+        quests = quests.concat(added).filter(q => dirs.includes(q.folder));
+        note = 'Quests come from the projects folder on GitHub. Status changes here are saved in this browser.';
+      }
+    }
+  } catch (e) {}
+  $('src').textContent = note;
+  loaded = true; render(false);
+}
+render(false); load();
+}
+</script>
+</body>
+</html>
