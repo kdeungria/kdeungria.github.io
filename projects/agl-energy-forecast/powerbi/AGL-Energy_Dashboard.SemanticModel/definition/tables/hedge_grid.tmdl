@@ -1,0 +1,80 @@
+table hedge_grid
+	lineageTag: 41161c17-b823-46df-81bf-62dba7a40309
+
+	column region
+		dataType: string
+		lineageTag: c3185ffd-0de5-4208-95cb-9e5131249df1
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column swap_share
+		dataType: double
+		lineageTag: fc44df58-d12a-4d5c-8d55-8b81dfcdac55
+		summarizeBy: sum
+		sourceColumn: swap_share
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cap_share
+		dataType: double
+		lineageTag: adb58221-1f01-4b9c-acf6-9a5a54f5e36f
+		summarizeBy: sum
+		sourceColumn: cap_share
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column expected_cost_per_mwh
+		dataType: double
+		lineageTag: 971ea598-2b29-444e-b5d8-85f6aa043e2c
+		summarizeBy: sum
+		sourceColumn: expected_cost_per_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cvar_per_mwh
+		dataType: double
+		lineageTag: 813b36e2-dd7a-47e9-85f3-edde2e38f7b8
+		summarizeBy: sum
+		sourceColumn: cvar_per_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_chosen
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: b8227e81-3662-4055-a734-70e48922206d
+		summarizeBy: none
+		sourceColumn: is_chosen
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mix = FORMAT ( hedge_grid[swap_share], "0%" ) & " swaps + " & FORMAT ( hedge_grid[cap_share], "0%" ) & " caps"
+		lineageTag: 92d16849-626c-4136-bd27-b589710e1c30
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition hedge_grid = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\monsk\Desktop\Work\Portfolio\kdeungria.github.io\projects\agl-energy-forecast\data\powerbi\hedge_grid.csv"),[Delimiter=",", Columns=6, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"region", type text}, {"swap_share", type number}, {"cap_share", type number}, {"expected_cost_per_mwh", type number}, {"cvar_per_mwh", type number}, {"is_chosen", type logical}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

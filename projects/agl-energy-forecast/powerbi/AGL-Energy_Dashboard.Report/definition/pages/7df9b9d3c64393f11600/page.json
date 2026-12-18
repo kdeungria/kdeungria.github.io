@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "7df9b9d3c64393f11600",
+  "displayName": "Forecasts",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "visualInteractions": [
+    {
+      "source": "d13ea493dedf759acd04",
+      "target": "e3dd535b9d3cc535d965",
+      "type": "NoFilter"
+    }
+  ]
+}

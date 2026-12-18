@@ -1,0 +1,74 @@
+table date
+	lineageTag: ad5bc35e-98a6-4a7b-88ed-f755afad0f90
+	dataCategory: Time
+
+	column date
+		isKey
+		formatString: Long Date
+		lineageTag: 8a503546-9dcc-47d1-96df-7d4bf5343d6d
+		summarizeBy: none
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		formatString: 0
+		lineageTag: 903e2208-5bc0-4c14-8998-647f1103aa8a
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		lineageTag: 892468ea-30c2-45c4-95c3-d9bbccfe4211
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+		sortByColumn: 'Month number'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month number'
+		formatString: 0
+		lineageTag: d02d9cae-be9e-4b11-ab29-3c338ffe86e9
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Month number]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month start'
+		formatString: General Date
+		lineageTag: e729faf3-0d2c-49b6-816e-a84a437f5de0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month start]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Financial year'
+		lineageTag: 72ecda1a-ca9b-4e11-8bd8-4d82fd322dd1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Financial year]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition date = calculated
+		mode: import
+		source =
+				
+				ADDCOLUMNS (
+				    CALENDAR ( DATE ( 2019, 1, 1 ), DATE ( 2026, 12, 31 ) ),
+				    "Year", YEAR ( [Date] ),
+				    "Month", FORMAT ( [Date], "mmm" ),
+				    "Month number", MONTH ( [Date] ),
+				    "Month start", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),
+				    "Financial year", "FY" & ( YEAR ( [Date] ) + IF ( MONTH ( [Date] ) >= 7, 1, 0 ) )
+				)
+
+	annotation PBI_Id = 09d1087a82414b77a4ede5fbd5649d05
+

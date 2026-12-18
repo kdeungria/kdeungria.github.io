@@ -1,0 +1,62 @@
+table sim_margins
+	lineageTag: 0360e42b-6615-4da3-a980-fa39181ad8ab
+
+	column region
+		dataType: string
+		lineageTag: 3c540054-ce33-4c7d-a99b-1baf7268df7b
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column sim
+		dataType: int64
+		formatString: 0
+		lineageTag: 0ff0468e-5e72-4eb7-87b4-4e275903a9e9
+		summarizeBy: sum
+		sourceColumn: sim
+
+		annotation SummarizationSetBy = Automatic
+
+	column book
+		dataType: string
+		lineageTag: 17f1fd93-1dd3-49c0-aaf2-b996e8613b8d
+		summarizeBy: none
+		sourceColumn: book
+
+		annotation SummarizationSetBy = Automatic
+
+	column margin
+		dataType: double
+		lineageTag: 4ae9ad61-18fe-4537-be79-a150e92adf1a
+		summarizeBy: sum
+		sourceColumn: margin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Margin bin ($M)' = INT ( sim_margins[margin] / 1e7 ) * 10
+		formatString: 0
+		lineageTag: 713b983d-ff3c-440c-af52-be8c7f2aef4b
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition sim_margins = m
+		mode: import
+		source =
+				let
+				    Source = sim_years,
+				    #"Removed Other Columns" = Table.SelectColumns(Source,{"region", "sim", "margin_unhedged", "margin_hedged"}),
+				    #"Unpivoted Columns" = Table.UnpivotOtherColumns(#"Removed Other Columns", {"region", "sim"}, "Attribute", "Value"),
+				    #"Renamed Columns" = Table.RenameColumns(#"Unpivoted Columns",{{"Attribute", "book"}, {"Value", "margin"}}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Renamed Columns","margin_unhedged","Unhedged",Replacer.ReplaceText,{"book"}),
+				    #"Replaced Value1" = Table.ReplaceValue(#"Replaced Value","margin_hedged","Hedged book",Replacer.ReplaceText,{"book"})
+				in
+				    #"Replaced Value1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

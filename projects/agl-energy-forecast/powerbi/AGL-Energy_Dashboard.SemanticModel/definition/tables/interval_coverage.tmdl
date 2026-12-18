@@ -1,0 +1,82 @@
+table interval_coverage
+	lineageTag: 93cf753d-ac68-465c-b07e-3e548de989e6
+
+	column target
+		dataType: string
+		lineageTag: 8b1c5778-a2a7-4e03-858c-91b64021d569
+		summarizeBy: none
+		sourceColumn: target
+
+		annotation SummarizationSetBy = Automatic
+
+	column model
+		dataType: string
+		lineageTag: b436531f-01b4-4cee-b149-dc1b4081b7f1
+		summarizeBy: none
+		sourceColumn: model
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: 08a49e47-c008-4ef3-a50a-35650cd2e1a5
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column average_width
+		dataType: double
+		lineageTag: ca47356e-2cda-4175-8060-613db31923bb
+		summarizeBy: sum
+		sourceColumn: average_width
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column all_half_hours_pct
+		dataType: double
+		lineageTag: 992962e6-3bcb-4757-97b4-3ef7e1034b88
+		summarizeBy: sum
+		sourceColumn: all_half_hours_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column evening_peak_pct
+		dataType: double
+		lineageTag: cc3c3669-84d2-41ba-9a33-2bb5b0181968
+		summarizeBy: sum
+		sourceColumn: evening_peak_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column top1_price_pct
+		dataType: double
+		lineageTag: 3287505e-be0f-47f5-ae7f-ec8f12232232
+		summarizeBy: sum
+		sourceColumn: top1_price_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition interval_coverage = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\monsk\Desktop\Work\Portfolio\kdeungria.github.io\projects\agl-energy-forecast\data\powerbi\interval_coverage.csv"),[Delimiter=",", Columns=7, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"target", type text}, {"model", type text}, {"region", type text}, {"average_width", type number}, {"all_half_hours_pct", type number}, {"evening_peak_pct", type number}, {"top1_price_pct", type number}}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Changed Type","LightGBM (calibrated)","LightGBM",Replacer.ReplaceText,{"model"})
+				in
+				    #"Replaced Value"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

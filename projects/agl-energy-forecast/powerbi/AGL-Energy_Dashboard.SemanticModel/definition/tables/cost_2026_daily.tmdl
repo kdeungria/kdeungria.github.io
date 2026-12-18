@@ -1,0 +1,86 @@
+table cost_2026_daily
+	lineageTag: c1ed2c36-ff98-4838-87ae-241064fe65d9
+
+	column region
+		dataType: string
+		lineageTag: a360b135-9db7-4e18-b94b-d1e900732063
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c7bfe5a0-1b77-4ae6-8682-b31d4b619b0a
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column load_mwh
+		dataType: double
+		lineageTag: 2b04cf7c-1955-42ec-b753-69c95bec61a8
+		summarizeBy: sum
+		sourceColumn: load_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cost
+		dataType: double
+		lineageTag: 1c6f31b4-6f58-4ed2-a530-2344677cb65a
+		summarizeBy: sum
+		sourceColumn: cost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cost_fc
+		dataType: double
+		lineageTag: 6131e317-94b6-40ac-8281-808f246476ef
+		summarizeBy: sum
+		sourceColumn: cost_fc
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column spot_cost
+		dataType: double
+		lineageTag: 5f247893-1efc-4614-b011-b6bd6a849a63
+		summarizeBy: sum
+		sourceColumn: spot_cost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column surplus
+		dataType: double
+		lineageTag: fc797604-6a8f-4122-9c5b-a6bfc1c0cfae
+		summarizeBy: sum
+		sourceColumn: surplus
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition cost_2026_daily = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\monsk\Desktop\Work\Portfolio\kdeungria.github.io\projects\agl-energy-forecast\data\powerbi\cost_2026_daily.csv"),[Delimiter=",", Columns=7, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"region", type text}, {"date", type date}, {"load_mwh", type number}, {"cost", type number}, {"cost_fc", type number}, {"spot_cost", type number}, {"surplus", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

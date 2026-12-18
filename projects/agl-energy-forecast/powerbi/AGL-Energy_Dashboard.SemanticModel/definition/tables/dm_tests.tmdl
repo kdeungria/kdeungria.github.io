@@ -1,0 +1,51 @@
+table dm_tests
+	lineageTag: 65a1ab7c-b056-4543-b140-eb1019e9fd56
+
+	column row_model
+		dataType: string
+		lineageTag: 4c616534-30ab-434b-95f7-4e99699b8e47
+		summarizeBy: none
+		sourceColumn: row_model
+
+		annotation SummarizationSetBy = Automatic
+
+	column column_model
+		dataType: string
+		lineageTag: 81690e0e-9e97-42d5-82c3-675fcf17c906
+		summarizeBy: none
+		sourceColumn: column_model
+
+		annotation SummarizationSetBy = Automatic
+
+	column p_value
+		dataType: double
+		lineageTag: 75549001-620f-47da-ae98-700303bd419d
+		summarizeBy: sum
+		sourceColumn: p_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column target
+		dataType: string
+		lineageTag: f8e44fef-386d-4a3e-a9fb-9477e98b60b2
+		summarizeBy: none
+		sourceColumn: target
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dm_tests = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\monsk\Desktop\Work\Portfolio\kdeungria.github.io\projects\agl-energy-forecast\data\powerbi\dm_tests.csv"),[Delimiter=",", Columns=4, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"row_model", type text}, {"column_model", type text}, {"p_value", type number}, {"target", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

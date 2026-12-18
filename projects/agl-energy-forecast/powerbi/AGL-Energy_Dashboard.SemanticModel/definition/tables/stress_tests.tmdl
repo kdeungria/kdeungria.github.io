@@ -1,0 +1,81 @@
+table stress_tests
+	lineageTag: 4437cdb7-04c2-4bab-bfce-bbe671162b85
+
+	column scenario
+		dataType: string
+		lineageTag: fd6aa069-106f-4bd4-bd41-63624118ff36
+		summarizeBy: none
+		sourceColumn: scenario
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: c93e5dff-bde1-4cd6-b01c-1fe0c01cbfb4
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column book
+		dataType: string
+		lineageTag: 4172b634-7d5e-4123-93dd-d2ba61faead9
+		summarizeBy: none
+		sourceColumn: book
+
+		annotation SummarizationSetBy = Automatic
+
+	column expected_cost_m
+		dataType: double
+		lineageTag: 2353c43c-8cd0-4dbc-b43d-f2662f56c9b9
+		summarizeBy: sum
+		sourceColumn: expected_cost_m
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cvar95_m
+		dataType: double
+		lineageTag: d156a6ad-eefd-414d-8eef-65ef67392223
+		summarizeBy: sum
+		sourceColumn: cvar95_m
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column base_cost_m
+		dataType: double
+		lineageTag: 008a1ade-67a4-4150-9160-4ba252dc6673
+		summarizeBy: sum
+		sourceColumn: base_cost_m
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column added_cost_m
+		dataType: double
+		lineageTag: 8fb47348-05f3-4810-852f-efe0a580ea13
+		summarizeBy: sum
+		sourceColumn: added_cost_m
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition stress_tests = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\monsk\Desktop\Work\Portfolio\kdeungria.github.io\projects\agl-energy-forecast\data\powerbi\stress_tests.csv"),[Delimiter=",", Columns=7, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"scenario", type text}, {"region", type text}, {"book", type text}, {"expected_cost_m", type number}, {"cvar95_m", type number}, {"base_cost_m", type number}, {"added_cost_m", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

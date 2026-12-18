@@ -1,0 +1,95 @@
+table model_scores
+	lineageTag: 9054bc39-f38e-421d-90e0-ae811a86d3a7
+
+	column period
+		dataType: string
+		lineageTag: acc42f0f-a999-4b62-91c6-423b1a51eabe
+		summarizeBy: none
+		sourceColumn: period
+
+		annotation SummarizationSetBy = Automatic
+
+	column drivers
+		dataType: string
+		lineageTag: f79ac995-5918-44d0-b729-7b789ba72689
+		summarizeBy: none
+		sourceColumn: drivers
+
+		annotation SummarizationSetBy = Automatic
+
+	column target
+		dataType: string
+		lineageTag: 8a0ea0d4-e315-425a-b8ca-51d94197c9ef
+		summarizeBy: none
+		sourceColumn: target
+
+		annotation SummarizationSetBy = Automatic
+
+	column model
+		dataType: string
+		lineageTag: 9739687d-6128-4bf5-a435-460eadd62e24
+		summarizeBy: none
+		sourceColumn: model
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: 85535ef4-5bf2-45d9-8ab8-7d462e19a4f7
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column MAE
+		dataType: double
+		lineageTag: f23ba288-9867-4c57-8419-aa162bb92f67
+		summarizeBy: sum
+		sourceColumn: MAE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column RMSE
+		dataType: double
+		lineageTag: a55820d9-eb0b-4b7e-b583-efa92d6ac25b
+		summarizeBy: sum
+		sourceColumn: RMSE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column rMAE
+		dataType: double
+		lineageTag: 9f2fa9e5-a429-46e3-9c2c-1a9a08b74fd4
+		summarizeBy: sum
+		sourceColumn: rMAE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column approach
+		dataType: string
+		lineageTag: a23d6f17-ce8f-45ca-9e5a-e7a73c3f5d30
+		summarizeBy: none
+		sourceColumn: approach
+
+		annotation SummarizationSetBy = Automatic
+
+	partition model_scores = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\monsk\Desktop\Work\Portfolio\kdeungria.github.io\projects\agl-energy-forecast\data\powerbi\model_scores.csv"),[Delimiter=",", Columns=9, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"period", type text}, {"drivers", type text}, {"target", type text}, {"model", type text}, {"region", type text}, {"MAE", type number}, {"RMSE", type number}, {"rMAE", type number}, {"approach", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

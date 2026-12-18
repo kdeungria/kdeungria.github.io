@@ -1,0 +1,56 @@
+table hedge_replay_daily
+	lineageTag: 42bd89a0-e1ec-498c-a014-233687dab016
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 2f8c4d9c-a7bc-43ff-b60f-03cdb070deee
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column unhedged
+		dataType: double
+		lineageTag: c63fb946-2ed4-426b-ada5-fece02c960a6
+		summarizeBy: sum
+		sourceColumn: unhedged
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column hedged
+		dataType: double
+		lineageTag: 0b689318-b01a-493b-bc95-22272ac952ac
+		summarizeBy: sum
+		sourceColumn: hedged
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column region
+		dataType: string
+		lineageTag: dc71c918-c388-44b2-ba91-da4716c00aa7
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	partition hedge_replay_daily = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\monsk\Desktop\Work\Portfolio\kdeungria.github.io\projects\agl-energy-forecast\data\powerbi\hedge_replay_daily.csv"),[Delimiter=",", Columns=4, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"date", type date}, {"unhedged", type number}, {"hedged", type number}, {"region", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

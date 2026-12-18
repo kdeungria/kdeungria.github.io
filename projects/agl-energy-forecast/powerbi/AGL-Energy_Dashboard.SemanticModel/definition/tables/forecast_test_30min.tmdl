@@ -1,0 +1,115 @@
+table forecast_test_30min
+	lineageTag: e1bd115d-56f0-4f16-8527-2a2e4ad333c0
+
+	column region
+		dataType: string
+		lineageTag: 31c97000-3ed8-4084-b0e1-26eeb0a2723d
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column interval_end
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 3d7a3927-29a9-4069-b74f-e6bd379797e6
+		summarizeBy: none
+		sourceColumn: interval_end
+
+		variation Variation
+			isDefault
+			relationship: 29d1ad3b-9f01-41c6-b1d7-a931990d1bf1
+			defaultHierarchy: LocalDateTable_1cecd9d1-4dc7-4766-bfac-b829ac69702b.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 46343c08-a47c-4aa4-bd3a-d332f65a1973
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column target
+		dataType: string
+		lineageTag: 0f3b1c70-2c41-4771-8354-c96e1d93d29e
+		summarizeBy: none
+		sourceColumn: target
+
+		annotation SummarizationSetBy = Automatic
+
+	column model
+		dataType: string
+		lineageTag: 4833461f-7d24-4cc4-94d9-e9f72d1d206f
+		summarizeBy: none
+		sourceColumn: model
+
+		annotation SummarizationSetBy = Automatic
+
+	column actual
+		dataType: double
+		lineageTag: c9c922e4-44aa-4b90-bb9a-c23e0fc4e60b
+		summarizeBy: sum
+		sourceColumn: actual
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column forecast
+		dataType: double
+		lineageTag: bab34cd3-62ea-4344-84fc-d54674e0b811
+		summarizeBy: sum
+		sourceColumn: forecast
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column p10
+		dataType: double
+		lineageTag: 1e5543d4-9a41-40d5-ad0c-0b4f84d742a6
+		summarizeBy: sum
+		sourceColumn: p10
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column p90
+		dataType: double
+		lineageTag: aa2e0359-f993-4429-b51f-917d551ddd1b
+		summarizeBy: sum
+		sourceColumn: p90
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Hour = HOUR ( forecast_test_30min[interval_end] - 1 / 48 )
+		formatString: 0
+		lineageTag: 4a952b10-e33b-4095-aa30-49f25e3dd63c
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition forecast_test_30min = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\monsk\Desktop\Work\Portfolio\kdeungria.github.io\projects\agl-energy-forecast\data\powerbi\forecast_test_30min.csv"),[Delimiter=",", Columns=9, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"region", type text}, {"interval_end", type datetime}, {"date", type date}, {"target", type text}, {"model", type text}, {"actual", type number}, {"forecast", type number}, {"p10", type text}, {"p90", type text}}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Changed Type","",null,Replacer.ReplaceValue,{"p10", "p90"}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Replaced Value",{{"p10", type number}, {"p90", type number}})
+				in
+				    #"Changed Type1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,22 @@
+region,assumption,low_m,high_m
+NSW1,Retail share ±20%,-127.54,251.82
+NSW1,Price level ±20%,-5.53,5.68
+NSW1,Extra outages 0-6%,0.0,103.92
+NSW1,Forward premium 0% / 10%,1.42,-1.28
+NSW1,Level shock off / doubled,-3.09,5.06
+NSW1,Swap cover ±20 pts,2.23,-1.86
+NSW1,Cap volume ×0.5 / ×1.5,0.0,0.0
+VIC1,Retail share ±20%,-84.17,127.4
+VIC1,Price level ±20%,-3.56,3.56
+VIC1,Extra outages 0-6%,0.0,41.52
+VIC1,Forward premium 0% / 10%,0.89,-0.81
+VIC1,Level shock off / doubled,-1.5,2.44
+VIC1,Swap cover ±20 pts,0.69,-0.69
+VIC1,Cap volume ×0.5 / ×1.5,0.0,0.0
+SA1,Retail share ±20%,-69.57,108.4
+SA1,Price level ±20%,1.0,-0.74
+SA1,Extra outages 0-6%,0.0,-0.09
+SA1,Forward premium 0% / 10%,-0.21,0.2
+SA1,Level shock off / doubled,-0.53,1.4
+SA1,Swap cover ±20 pts,12.3,0.0
+SA1,Cap volume ×0.5 / ×1.5,0.0,0.0

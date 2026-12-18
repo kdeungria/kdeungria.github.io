@@ -1,0 +1,7 @@
+region,book,hedged_book,swap_share,cap_share,energy_charge_p75,breakeven_p50,breakeven_p95,expected_cost_per_mwh,cvar_cost_per_mwh,median_margin_m,var95_m,cvar95_m
+NSW1,unhedged,Unhedged,0.0,0.0,24.78,23.53,27.35,23.63,28.37,16.32,33.56,45.74
+NSW1,hedged,70% swaps + 0% caps,0.7,0.0,24.78,23.53,27.35,23.74,27.74,17.51,26.89,37.59
+VIC1,unhedged,Unhedged,0.0,0.0,16.47,14.94,22.47,15.89,24.62,16.68,64.91,87.84
+VIC1,hedged,20% swaps + 0% caps,0.2,0.0,16.47,14.94,22.47,15.91,24.56,16.56,64.43,87.17
+SA1,unhedged,Unhedged,0.0,0.0,134.19,119.47,150.74,119.45,161.19,51.06,57.52,90.78
+SA1,hedged,100% swaps + 0% caps,1.0,0.0,134.19,119.47,150.74,122.92,132.85,40.16,-16.22,-5.26

@@ -1,0 +1,73 @@
+table reverse_stress
+	lineageTag: 28a380ca-337b-4faa-bc9a-844c21107f7f
+
+	column region
+		dataType: string
+		lineageTag: 495d7c44-ee54-4981-a8f6-302e0899586f
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column book
+		dataType: string
+		lineageTag: 35d12ac2-edae-4f6f-85da-98103bc9cdf1
+		summarizeBy: none
+		sourceColumn: book
+
+		annotation SummarizationSetBy = Automatic
+
+	column typical_margin_m
+		dataType: double
+		lineageTag: 60dd517d-b1dc-4429-9c35-0a967d1f6c3d
+		summarizeBy: sum
+		sourceColumn: typical_margin_m
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column shortfall_mw
+		dataType: double
+		lineageTag: 1edd57ea-c805-4fba-9bf2-4fba1aed6a9c
+		summarizeBy: sum
+		sourceColumn: shortfall_mw
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column loss_per_cap_half_hour_m
+		dataType: double
+		lineageTag: 3ea338de-72bd-44a9-b3c0-c2cebbd99297
+		summarizeBy: sum
+		sourceColumn: loss_per_cap_half_hour_m
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cap_half_hours_to_wipe_out
+		dataType: double
+		lineageTag: d41b64a8-f681-41b2-b656-318e0305a431
+		summarizeBy: sum
+		sourceColumn: cap_half_hours_to_wipe_out
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition reverse_stress = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\monsk\Desktop\Work\Portfolio\kdeungria.github.io\projects\agl-energy-forecast\data\powerbi\reverse_stress.csv"),[Delimiter=",", Columns=6, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"region", type text}, {"book", type text}, {"typical_margin_m", type number}, {"shortfall_mw", type number}, {"loss_per_cap_half_hour_m", type number}, {"cap_half_hours_to_wipe_out", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

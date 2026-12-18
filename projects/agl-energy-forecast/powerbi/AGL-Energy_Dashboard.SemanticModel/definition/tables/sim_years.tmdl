@@ -1,0 +1,100 @@
+table sim_years
+	lineageTag: 5a88547c-5ec8-4a42-ba91-5e987aebe9a4
+
+	column region
+		dataType: string
+		lineageTag: 46522766-d33f-45e7-9fce-f90bd6cd035b
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column sim
+		dataType: int64
+		formatString: 0
+		lineageTag: b5ca7d6d-9f4c-494b-b709-9fc91c663090
+		summarizeBy: sum
+		sourceColumn: sim
+
+		annotation SummarizationSetBy = Automatic
+
+	column load_mwh
+		dataType: int64
+		formatString: 0
+		lineageTag: 26e7ad57-5e3b-4b7a-82b4-cc67615840bd
+		summarizeBy: sum
+		sourceColumn: load_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+	column cost_unhedged
+		dataType: int64
+		formatString: 0
+		lineageTag: e066ba6e-cf24-4e55-9f49-ea2f8a079d22
+		summarizeBy: sum
+		sourceColumn: cost_unhedged
+
+		annotation SummarizationSetBy = Automatic
+
+	column cost_hedged
+		dataType: double
+		lineageTag: 9f7d514c-bee5-4485-984c-acbc0e15cef4
+		summarizeBy: sum
+		sourceColumn: cost_hedged
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column margin_unhedged
+		dataType: int64
+		formatString: 0
+		lineageTag: e877fd40-9fbe-4b89-9b55-b61fed7d5c16
+		summarizeBy: sum
+		sourceColumn: margin_unhedged
+
+		annotation SummarizationSetBy = Automatic
+
+	column margin_hedged
+		dataType: double
+		lineageTag: 95f30451-7d46-4d42-8109-ced5bf3a75d6
+		summarizeBy: sum
+		sourceColumn: margin_hedged
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column avg_price
+		dataType: double
+		lineageTag: 203f97a6-30c0-4f8c-aed8-19cf88df1ef3
+		summarizeBy: sum
+		sourceColumn: avg_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cap_half_hours
+		dataType: int64
+		formatString: 0
+		lineageTag: b4f11d49-f691-4294-b78a-54c4f180b3a6
+		summarizeBy: sum
+		sourceColumn: cap_half_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	partition sim_years = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\monsk\Desktop\Work\Portfolio\kdeungria.github.io\projects\agl-energy-forecast\data\powerbi\sim_years.csv"),[Delimiter=",", Columns=9, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"region", type text}, {"sim", Int64.Type}, {"load_mwh", Int64.Type}, {"cost_unhedged", Int64.Type}, {"cost_hedged", type number}, {"margin_unhedged", Int64.Type}, {"margin_hedged", type number}, {"avg_price", type number}, {"cap_half_hours", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

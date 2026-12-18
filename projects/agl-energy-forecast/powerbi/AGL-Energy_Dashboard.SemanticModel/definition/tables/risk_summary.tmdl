@@ -1,0 +1,140 @@
+table risk_summary
+	lineageTag: 181d192c-44e4-4dfd-997a-fc805348f8b1
+
+	column region
+		dataType: string
+		lineageTag: 9c6f9f41-2fdd-4499-9e70-4a6ea4961cca
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column book
+		dataType: string
+		lineageTag: e34ce241-b9ed-4c8a-8b10-19392456c264
+		summarizeBy: none
+		sourceColumn: book
+
+		annotation SummarizationSetBy = Automatic
+
+	column hedged_book
+		dataType: string
+		lineageTag: 65999808-0394-47d7-b860-ca37a1b7a71e
+		summarizeBy: none
+		sourceColumn: hedged_book
+
+		annotation SummarizationSetBy = Automatic
+
+	column swap_share
+		dataType: double
+		lineageTag: 00683253-4c06-4331-ad68-bc470014bad9
+		summarizeBy: sum
+		sourceColumn: swap_share
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cap_share
+		dataType: int64
+		formatString: 0
+		lineageTag: 5808907e-43cf-47f5-91c3-708e1922b957
+		summarizeBy: sum
+		sourceColumn: cap_share
+
+		annotation SummarizationSetBy = Automatic
+
+	column energy_charge_p75
+		dataType: double
+		lineageTag: 7597d606-0612-48df-9bb0-16d4dc7875d1
+		summarizeBy: sum
+		sourceColumn: energy_charge_p75
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column breakeven_p50
+		dataType: double
+		lineageTag: 3078c8b9-b120-425d-8136-cfe1a7d9dfca
+		summarizeBy: sum
+		sourceColumn: breakeven_p50
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column breakeven_p95
+		dataType: double
+		lineageTag: 2bf1fad9-0a68-4996-b9df-b618dd0758ba
+		summarizeBy: sum
+		sourceColumn: breakeven_p95
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column expected_cost_per_mwh
+		dataType: double
+		lineageTag: 58bc599f-af70-48ba-a58d-cf4b283e2e2f
+		summarizeBy: sum
+		sourceColumn: expected_cost_per_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cvar_cost_per_mwh
+		dataType: double
+		lineageTag: 48b06ae6-07c9-4fac-bef4-1a44e4d78de0
+		summarizeBy: sum
+		sourceColumn: cvar_cost_per_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column median_margin_m
+		dataType: double
+		lineageTag: ee66330a-aea2-4e34-a4d1-e53d234e08c7
+		summarizeBy: sum
+		sourceColumn: median_margin_m
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column var95_m
+		dataType: double
+		lineageTag: 4aa8189e-d060-40f2-a6af-3ec1578b4341
+		summarizeBy: sum
+		sourceColumn: var95_m
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cvar95_m
+		dataType: double
+		lineageTag: 3b12a6a0-3bd0-4380-83d1-bb30a91bfcf6
+		summarizeBy: sum
+		sourceColumn: cvar95_m
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition risk_summary = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\monsk\Desktop\Work\Portfolio\kdeungria.github.io\projects\agl-energy-forecast\data\powerbi\risk_summary.csv"),[Delimiter=",", Columns=13, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"region", type text}, {"book", type text}, {"hedged_book", type text}, {"swap_share", type number}, {"cap_share", Int64.Type}, {"energy_charge_p75", type number}, {"breakeven_p50", type number}, {"breakeven_p95", type number}, {"expected_cost_per_mwh", type number}, {"cvar_cost_per_mwh", type number}, {"median_margin_m", type number}, {"var95_m", type number}, {"cvar95_m", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,16 @@
+region,strategy,swap_mw,cap_mw,expected_cost_per_mwh,var_per_mwh,cvar_per_mwh,contract_prices
+NSW1,1. Unhedged,0.0,0.0,23.63,27.33,28.37,published
+NSW1,2. 50% swaps,31.72,0.0,23.71,26.98,27.91,published
+NSW1,3. 80% swaps,50.76,0.0,23.76,26.78,27.67,published
+NSW1,4. 50% swaps + caps,31.72,995.56,30.22,36.24,36.82,published
+NSW1,5. 80% swaps + caps,50.76,976.52,30.14,35.99,36.62,published
+VIC1,1. Unhedged,0.0,0.0,15.89,22.48,24.62,published
+VIC1,2. 50% swaps,14.58,0.0,15.93,22.37,24.46,published
+VIC1,3. 80% swaps,23.33,0.0,15.95,22.28,24.37,published
+VIC1,4. 50% swaps + caps,14.58,992.36,23.8,27.74,29.05,published
+VIC1,5. 80% swaps + caps,23.33,983.61,23.77,27.82,29.01,published
+SA1,1. Unhedged,0.0,0.0,119.45,151.2,161.19,published
+SA1,2. 50% swaps,156.21,0.0,121.19,138.81,145.06,published
+SA1,3. 80% swaps,249.94,0.0,122.22,132.98,136.39,published
+SA1,4. 50% swaps + caps,156.21,579.26,126.4,142.64,147.0,published
+SA1,5. 80% swaps + caps,249.94,485.54,126.82,138.95,141.99,published

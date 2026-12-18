@@ -1,0 +1,144 @@
+table market_daily
+	lineageTag: ac1174d1-20e5-4d35-86d4-f99d4593bc04
+
+	column region
+		dataType: string
+		lineageTag: e7115c9c-ddba-44f8-a4b0-0ada2748523a
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 9aeb2e98-dcac-4fa2-a1f9-7a0483874045
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column financial_year
+		dataType: int64
+		formatString: 0
+		lineageTag: e27e2a92-f951-43c3-9309-ebf60e4b388c
+		summarizeBy: sum
+		sourceColumn: financial_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_price
+		dataType: double
+		lineageTag: 6c3089bd-f54c-4389-9e01-fbedcaf39652
+		summarizeBy: sum
+		sourceColumn: avg_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column max_price
+		dataType: double
+		lineageTag: 8ea205ab-e86b-4fa9-896c-d9474d3d0b60
+		summarizeBy: sum
+		sourceColumn: max_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column avg_demand_mw
+		dataType: double
+		lineageTag: 6d3ecc19-14a2-4ed7-8651-cd6f8a9d979d
+		summarizeBy: sum
+		sourceColumn: avg_demand_mw
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column peak_demand_mw
+		dataType: double
+		lineageTag: 1c8e5a25-7d81-4693-ae39-aaa2f09840be
+		summarizeBy: sum
+		sourceColumn: peak_demand_mw
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column avg_underlying_demand_mw
+		dataType: double
+		lineageTag: 9d573345-ef80-452b-b145-0ab32ab687a0
+		summarizeBy: sum
+		sourceColumn: avg_underlying_demand_mw
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column avg_rooftop_pv_mw
+		dataType: double
+		lineageTag: 2ddd218e-fe58-43a1-802f-0f2c29e58117
+		summarizeBy: sum
+		sourceColumn: avg_rooftop_pv_mw
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column negative_half_hours
+		dataType: int64
+		formatString: 0
+		lineageTag: 899e0231-5bfe-427f-9468-eba306b207d9
+		summarizeBy: sum
+		sourceColumn: negative_half_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column half_hours
+		dataType: int64
+		formatString: 0
+		lineageTag: c86515ba-9f4b-4e2a-866e-0a85a470810d
+		summarizeBy: sum
+		sourceColumn: half_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column spend
+		dataType: double
+		lineageTag: f60815a2-7928-45a3-896f-ba6da6ade716
+		summarizeBy: sum
+		sourceColumn: spend
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column spend_top1
+		dataType: double
+		lineageTag: dcfde44a-e9b5-4eb3-91e7-9de74d67da30
+		summarizeBy: sum
+		sourceColumn: spend_top1
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition market_daily = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\monsk\Desktop\Work\Portfolio\kdeungria.github.io\projects\agl-energy-forecast\data\powerbi\market_daily.csv"),[Delimiter=",", Columns=13, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"region", type text}, {"date", type date}, {"financial_year", Int64.Type}, {"avg_price", type number}, {"max_price", type number}, {"avg_demand_mw", type number}, {"peak_demand_mw", type number}, {"avg_underlying_demand_mw", type number}, {"avg_rooftop_pv_mw", type number}, {"negative_half_hours", Int64.Type}, {"half_hours", Int64.Type}, {"spend", type number}, {"spend_top1", type number}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"date", "date"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,297 @@
+table _Measures
+	lineageTag: b4442eba-1411-406a-bf5f-bac96f36f445
+
+	measure 'Avg price ($/MWh)' = AVERAGE ( market_daily[avg_price] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 1. Market History
+		lineageTag: 3ea2ae65-57e7-4492-be53-077dd7f30b68
+
+	measure 'Energy (MWh)' = SUMX ( market_daily, market_daily[avg_demand_mw] * market_daily[half_hours] / 2 )
+		formatString: #,0
+		displayFolder: 1. Market History
+		lineageTag: 87424754-4848-45eb-ba1a-80c8b0d8cacc
+
+	measure 'Load-weighted price ($/MWh)' = DIVIDE ( SUM ( market_daily[spend] ), [Energy (MWh)] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 1. Market History
+		lineageTag: f14ceb84-af0c-4a7f-85a0-34c49a5f12a8
+
+	measure 'Negative price share' = DIVIDE ( SUM ( market_daily[negative_half_hours] ), SUM ( market_daily[half_hours] ) )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: 1. Market History
+		lineageTag: cfbc6b4b-dab4-433b-b0cc-bc2f19da6495
+
+	measure 'Top 1% spend share' = DIVIDE ( SUM ( market_daily[spend_top1] ), SUM ( market_daily[spend] ) )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 1. Market History
+		lineageTag: b0fca22f-57d1-4db5-9c90-747852d86a46
+
+	measure 'Peak demand (MW)' = MAX ( market_daily[peak_demand_mw] )
+		formatString: 0
+		displayFolder: 1. Market History
+		lineageTag: df75faad-23c6-420c-b32b-792feaf44d82
+
+	measure 'Avg rooftop solar (MW)' = AVERAGE ( market_daily[avg_rooftop_pv_mw] )
+		formatString: 0
+		displayFolder: 1. Market History
+		lineageTag: 9758ff8d-517b-4f75-9a91-7a547908ffb9
+
+	measure Actual = AVERAGE ( forecast_test_30min[actual] )
+		formatString: #,0
+		displayFolder: 2. Forecasts
+		lineageTag: 2e37c690-4242-4e67-9f33-c0a215dd88f7
+
+	measure Forecast = AVERAGE ( forecast_test_30min[forecast] )
+		formatString: #,0
+		displayFolder: 2. Forecasts
+		lineageTag: 2cffbbbb-4a70-4562-8696-482fed93b6bf
+
+	measure 'Range low (P10)' = AVERAGE ( forecast_test_30min[p10] )
+		formatString: 0
+		displayFolder: 2. Forecasts
+		lineageTag: 645a6c74-9bf2-407f-beef-566761c2d67c
+
+	measure 'Range high (P90)' = AVERAGE ( forecast_test_30min[p90] )
+		formatString: 0
+		displayFolder: 2. Forecasts
+		lineageTag: bd85ff4c-4029-4cfb-9d61-75b2b3371416
+
+	measure MAE = AVERAGEX ( forecast_test_30min, ABS ( forecast_test_30min[forecast] - forecast_test_30min[actual] ) )
+		formatString: 0.0
+		displayFolder: 2. Forecasts
+		lineageTag: b751d91f-aef6-4804-80fa-d090d430b66c
+
+	measure 'Naive MAE' = CALCULATE ( [MAE], 'Models'[model] = "Seasonal naive" )
+		formatString: 0.0
+		displayFolder: 2. Forecasts
+		lineageTag: 5bea6504-cfd9-4fc1-b916-47f313378eb4
+
+	measure rMAE = DIVIDE ( [MAE], [Naive MAE] )
+		formatString: 0.000
+		displayFolder: 2. Forecasts
+		lineageTag: 315679ac-4555-4914-91c0-22428c378922
+
+	measure 'Coverage (80% range)' =
+			
+			VAR withRange = FILTER ( forecast_test_30min, NOT ISBLANK ( forecast_test_30min[p10] ) )
+			RETURN
+			    DIVIDE (
+			        COUNTROWS ( FILTER ( withRange,
+			            forecast_test_30min[actual] >= forecast_test_30min[p10]
+			                && forecast_test_30min[actual] <= forecast_test_30min[p90] ) ),
+			        COUNTROWS ( withRange )
+			    )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2. Forecasts
+		lineageTag: 1c9b709f-95b2-4570-888e-95b47b3a041c
+
+	measure 'Avg rMAE' = AVERAGE ( model_scores[rMAE] )
+		formatString: 0.000
+		displayFolder: 3. Model Accuracy
+		lineageTag: 0c1a9537-e43c-410a-b697-efae78bdb9b1
+
+	measure 'Chronos-2 demand rMAE (2026)' =
+			
+			CALCULATE (
+			    [Avg rMAE],
+			    model_scores[period] = "2026 test",
+			    model_scores[target] = "demand",
+			    model_scores[drivers] = "actual",
+			    'Models'[model] = "Chronos-2"
+			)
+		formatString: 0.000
+		displayFolder: 3. Model Accuracy
+		lineageTag: 205af22c-131d-4817-9a75-b0c4c7330d9b
+
+	measure 'LightGBM demand rMAE (2026)' =
+			
+			CALCULATE (
+			    [Avg rMAE],
+			    model_scores[period] = "2026 test",
+			    model_scores[target] = "demand",
+			    model_scores[drivers] = "actual",
+			    'Models'[model] = "LightGBM"
+			)
+		formatString: #,0.000
+		displayFolder: 3. Model Accuracy
+		lineageTag: 5f555523-2ebd-4f6c-881f-55aafc893ae9
+
+	measure 'Spot exposure cut, Chronos-2' = CALCULATE ( MAX ( spot_exposure[exposure_cut_pct] ), spot_exposure[model] = "Chronos-2" ) / 100
+		formatString: 0%;-0%;0%
+		displayFolder: 3. Model Accuracy
+		lineageTag: 98e9453d-dc80-4206-8437-e26c074c2395
+
+	measure 'Spot exposure cut, LightGBM' = CALCULATE ( MAX ( spot_exposure[exposure_cut_pct] ), spot_exposure[model] = "LightGBM" ) / 100
+		formatString: 0%;-0%;0%
+		displayFolder: 3. Model Accuracy
+		lineageTag: ade1d961-97f2-44e2-b490-c47ac9bce4aa
+
+	measure 'Cost P5 ($/MWh)' = PERCENTILE.INC ( sim_quarters[cost_per_mwh], 0.05 )
+		formatString: "₱"#,0.0;-"₱"#,0.0;"₱"#,0.0
+		displayFolder: 4. Cost and risk\Cost range
+		lineageTag: 90911ffb-9fff-424d-90ca-1efc43aaa9f0
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-PH"}
+
+	measure 'Cost P50 ($/MWh)' = PERCENTILE.INC ( sim_quarters[cost_per_mwh], 0.50 )
+		formatString: "₱"#,0.0;-"₱"#,0.0;"₱"#,0.0
+		displayFolder: 4. Cost and risk\Cost range
+		lineageTag: 091615a4-e98f-4cc8-bade-0363f4b3b1a1
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-PH"}
+
+	measure 'Cost P95 ($/MWh)' = PERCENTILE.INC ( sim_quarters[cost_per_mwh], 0.95 )
+		formatString: "₱"#,0.0;-"₱"#,0.0;"₱"#,0.0
+		displayFolder: 4. Cost and risk\Cost range
+		lineageTag: 97c78ed8-c746-4843-9726-362aa0dbafd8
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-PH"}
+
+	measure 'Simulated years' = COUNTROWS ( sim_margins )
+		formatString: 0
+		displayFolder: 4. Cost and risk\Cost range
+		lineageTag: df7dacfe-5a42-4c82-a532-cafee11c7c2d
+
+	measure 'Energy charge P75 ($/MWh)' = CALCULATE ( AVERAGE ( risk_summary[energy_charge_p75] ), risk_summary[book] = "unhedged" )
+		formatString: "₱"#,0.0;-"₱"#,0.0;"₱"#,0.0
+		displayFolder: 4. Cost and risk\Breakeven
+		lineageTag: 3dc0735a-7bb7-4674-95b0-cd5aee1552bd
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-PH"}
+
+	measure 'Breakeven P50 ($/MWh)' = CALCULATE ( AVERAGE ( risk_summary[breakeven_p50] ), risk_summary[book] = "unhedged" )
+		formatString: "₱"#,0.0;-"₱"#,0.0;"₱"#,0.0
+		displayFolder: 4. Cost and risk\Breakeven
+		lineageTag: 1325c09e-a2d7-4b29-8aa1-f3aedc0bf4ff
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-PH"}
+
+	measure 'Breakeven P95 ($/MWh)' = CALCULATE ( AVERAGE ( risk_summary[breakeven_p95] ), risk_summary[book] = "unhedged" )
+		formatString: "₱"#,0.0;-"₱"#,0.0;"₱"#,0.0
+		displayFolder: 4. Cost and risk\Breakeven
+		lineageTag: ae93ef97-b41c-4ddf-8679-394adcd7a02d
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-PH"}
+
+	measure 'Margin at VaR 95%, unhedged ($M)' = - CALCULATE ( AVERAGE ( risk_summary[var95_m] ), risk_summary[book] = "unhedged" )
+		formatString: 0.0
+		displayFolder: 4. Cost and risk\Bad-year margins
+		lineageTag: 146cb31c-25e9-468f-935f-20c380149a5d
+
+	measure 'Margin at VaR 95%, hedged ($M)' = - CALCULATE ( AVERAGE ( risk_summary[var95_m] ), risk_summary[book] = "hedged" )
+		formatString: 0.0
+		displayFolder: 4. Cost and risk\Bad-year margins
+		lineageTag: 68e9b7b6-c337-4f23-9c47-d168e1f7b34f
+
+	measure 'Margin at CVaR 95%, unhedged ($M)' = - CALCULATE ( AVERAGE ( risk_summary[cvar95_m] ), risk_summary[book] = "unhedged" )
+		formatString: 0.0
+		displayFolder: 4. Cost and risk\Bad-year margins
+		lineageTag: f4ec1a74-3776-4b08-8515-928b0af575f7
+
+	measure 'Margin at CVaR 95%, hedged ($M)' = - CALCULATE ( AVERAGE ( risk_summary[cvar95_m] ), risk_summary[book] = "hedged" )
+		formatString: 0.0
+		displayFolder: 4. Cost and risk\Bad-year margins
+		lineageTag: 691f3054-09e0-436c-9114-9f9e857c9f7c
+
+	measure 'Avg net position (MW)' = AVERAGE ( position_2026[net_mw] )
+		formatString: 0
+		displayFolder: 4. Cost and risk\Position and 2026 cost
+		lineageTag: 666fb184-c17a-4554-be29-867d0cc92fda
+
+	measure 'Actual cost to date ($M)' =
+			
+			CALCULATE (
+			    SUM ( cost_2026_daily[cost] ),
+			    FILTER ( ALL ( 'date'[Date] ), 'date'[Date] <= MAX ( 'date'[Date] ) )
+			) / 1e6
+		formatString: 0
+		displayFolder: 4. Cost and risk\Position and 2026 cost
+		lineageTag: dbe056a3-8daf-4366-ae54-821a0e731395
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Forecast cost to date ($M)' =
+			
+			CALCULATE (
+			    SUM ( cost_2026_daily[cost_fc] ),
+			    FILTER ( ALL ( 'date'[Date] ), 'date'[Date] <= MAX ( 'date'[Date] ) )
+			) / 1e6
+		formatString: 0
+		displayFolder: 4. Cost and risk\Position and 2026 cost
+		lineageTag: 2a62ddc5-5930-4710-b6fd-caa34d00d106
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Hedged book' = CALCULATE ( SELECTEDVALUE ( risk_summary[hedged_book] ), risk_summary[book] = "hedged" )
+		displayFolder: 5. Hedging and stress tests
+		lineageTag: 892c9792-a13c-43cc-8933-22637a8e1084
+
+	measure 'CVaR change with hedging' =
+			
+			VAR hedged = CALCULATE ( AVERAGE ( risk_summary[cvar_cost_per_mwh] ), risk_summary[book] = "hedged" )
+			VAR unhedged = CALCULATE ( AVERAGE ( risk_summary[cvar_cost_per_mwh] ), risk_summary[book] = "unhedged" )
+			RETURN DIVIDE ( hedged, unhedged ) - 1
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 5. Hedging and stress tests
+		lineageTag: d0bee07e-067c-4d0a-95d0-25bed06f6d47
+
+	measure 'Expected cost change with hedging' =
+			
+			VAR hedged = CALCULATE ( AVERAGE ( risk_summary[expected_cost_per_mwh] ), risk_summary[book] = "hedged" )
+			VAR unhedged = CALCULATE ( AVERAGE ( risk_summary[expected_cost_per_mwh] ), risk_summary[book] = "unhedged" )
+			RETURN DIVIDE ( hedged, unhedged ) - 1
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 5. Hedging and stress tests
+		lineageTag: 289acfca-60f2-4a3d-957b-d1cf2ebc398a
+
+	measure 'Unhedged cost to date ($M)' =
+			
+			CALCULATE (
+			    SUM ( hedge_replay_daily[unhedged] ),
+			    FILTER ( ALL ( 'date'[Date] ), 'date'[Date] <= MAX ( 'date'[Date] ) )
+			) / 1e6
+		formatString: 0
+		displayFolder: 5. Hedging and stress tests
+		lineageTag: fa09e3b8-4543-485f-92ca-aabcf39a7176
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Hedged cost to date ($M)' =
+			
+			CALCULATE (
+			    SUM ( hedge_replay_daily[hedged] ),
+			    FILTER ( ALL ( 'date'[Date] ), 'date'[Date] <= MAX ( 'date'[Date] ) )
+			) / 1e6
+		formatString: 0
+		displayFolder: 5. Hedging and stress tests
+		lineageTag: 6d72226e-67fa-4e67-b34e-aea2b0dfccfc
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Cost on 22 Jun 2026, unhedged ($M)' = CALCULATE ( SUM ( hedge_replay_daily[unhedged] ), 'date'[Date] = DATE ( 2026, 6, 22 ) ) / 1e6
+		formatString: 0.0
+		displayFolder: 5. Hedging and stress tests
+		lineageTag: 1285bcda-691f-47b8-92ef-4d44a5ee1dba
+
+	measure 'Cost on 22 Jun 2026, hedged ($M)' = CALCULATE ( SUM ( hedge_replay_daily[hedged] ), 'date'[Date] = DATE ( 2026, 6, 22 ) ) / 1e6
+		formatString: 0.0
+		displayFolder: 5. Hedging and stress tests
+		lineageTag: 14ff17db-3026-4d9a-bb4e-cbf27edec0a7
+
+	measure 'Swing ($M)' = MAXX ( tornado, MAX ( ABS ( tornado[low_m] ), ABS ( tornado[high_m] ) ) )
+		formatString: 0.0
+		displayFolder: 5. Hedging and stress tests
+		lineageTag: cfd1e6a9-49d5-4a27-88d4-2f7db128b618
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+

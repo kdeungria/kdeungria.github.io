@@ -1,0 +1,67 @@
+period,drivers,target,model,region,MAE,RMSE,rMAE,approach
+2025 validation,actual,demand,Seasonal naive,NSW1,611.1476,980.9048,1.0,Benchmark
+2025 validation,actual,demand,Seasonal naive,VIC1,492.8335,758.5088,1.0,Benchmark
+2025 validation,actual,demand,Seasonal naive,SA1,160.036,256.9556,1.0,Benchmark
+2025 validation,actual,price,Seasonal naive,NSW1,85.1087,530.5628,1.0,Benchmark
+2025 validation,actual,price,Seasonal naive,VIC1,88.34,451.5922,1.0,Benchmark
+2025 validation,actual,price,Seasonal naive,SA1,117.9308,548.9101,1.0,Benchmark
+2025 validation,actual,demand,Chronos-2,NSW1,210.3389,313.5484,0.3442,Zero-shot
+2025 validation,actual,demand,Chronos-2,VIC1,187.7941,287.3463,0.381,Zero-shot
+2025 validation,actual,demand,Chronos-2,SA1,60.4331,88.3005,0.3776,Zero-shot
+2025 validation,actual,demand,GAM,NSW1,400.3289,529.9287,0.655,"Expanding, tuned"
+2025 validation,actual,demand,GAM,VIC1,398.1227,502.8702,0.8078,"Expanding, tuned"
+2025 validation,actual,demand,GAM,SA1,116.703,150.2129,0.7292,"Expanding, tuned"
+2025 validation,actual,demand,LightGBM,NSW1,221.8857,323.2184,0.3631,"Expanding, tuned"
+2025 validation,actual,demand,LightGBM,VIC1,225.2001,295.4926,0.4569,"Expanding, tuned"
+2025 validation,actual,demand,LightGBM,SA1,62.8601,86.3515,0.3928,"Expanding, tuned"
+2025 validation,actual,demand,SARIMAX,NSW1,553.1342,798.8092,0.9051,"Expanding, default"
+2025 validation,actual,demand,SARIMAX,VIC1,400.3887,558.7337,0.8124,"Expanding, default"
+2025 validation,actual,demand,SARIMAX,SA1,130.7316,194.7407,0.8169,"Expanding, default"
+2025 validation,actual,price,Chronos-2,NSW1,45.9114,376.295,0.5394,Zero-shot
+2025 validation,actual,price,Chronos-2,VIC1,45.3913,342.2627,0.5138,Zero-shot
+2025 validation,actual,price,Chronos-2,SA1,63.1229,392.9539,0.5353,Zero-shot
+2025 validation,actual,price,LEAR,NSW1,51.0031,373.3509,0.5993,"Expanding, tuned"
+2025 validation,actual,price,LEAR,VIC1,51.748,315.5269,0.5858,"Expanding, tuned"
+2025 validation,actual,price,LEAR,SA1,70.2534,382.8832,0.5957,"Expanding, tuned"
+2025 validation,actual,price,LightGBM,NSW1,47.6419,374.537,0.5598,"Expanding, tuned"
+2025 validation,actual,price,LightGBM,VIC1,48.2639,317.8611,0.5463,"Expanding, tuned"
+2025 validation,actual,price,LightGBM,SA1,65.249,385.2898,0.5533,"Expanding, tuned"
+2026 test,actual,demand,Seasonal naive,NSW1,556.6133,915.2846,1.0,Benchmark
+2026 test,actual,demand,Seasonal naive,VIC1,472.089,711.4193,1.0,Benchmark
+2026 test,actual,demand,Seasonal naive,SA1,168.5907,285.7314,1.0,Benchmark
+2026 test,actual,price,Seasonal naive,NSW1,43.3596,252.9304,1.0,Benchmark
+2026 test,actual,price,Seasonal naive,VIC1,54.5035,101.7252,1.0,Benchmark
+2026 test,actual,price,Seasonal naive,SA1,102.419,646.7879,1.0,Benchmark
+2026 test,actual,demand,GAM,NSW1,462.0415,620.6209,0.8301,"Expanding, tuned"
+2026 test,actual,demand,GAM,VIC1,584.1392,700.4257,1.2373,"Expanding, tuned"
+2026 test,actual,demand,GAM,SA1,107.743,145.713,0.6391,"Expanding, tuned"
+2026 test,actual,demand,SARIMAX,NSW1,500.9388,720.3959,0.9,"Expanding, default"
+2026 test,actual,demand,SARIMAX,VIC1,384.9666,543.9181,0.8155,"Expanding, default"
+2026 test,actual,demand,SARIMAX,SA1,135.5052,201.2371,0.8038,"Expanding, default"
+2026 test,actual,demand,LightGBM,NSW1,235.8875,350.9956,0.4238,"Expanding, tuned"
+2026 test,actual,demand,LightGBM,VIC1,287.1751,367.6788,0.6083,"Expanding, tuned"
+2026 test,actual,demand,LightGBM,SA1,66.8964,95.2726,0.3968,"Expanding, tuned"
+2026 test,actual,price,LightGBM,NSW1,25.4,177.1671,0.5858,"Expanding, tuned"
+2026 test,actual,price,LightGBM,VIC1,30.6856,65.0105,0.563,"Expanding, tuned"
+2026 test,actual,price,LightGBM,SA1,56.0033,451.0189,0.5468,"Expanding, tuned"
+2026 test,actual,price,LEAR,NSW1,26.3791,177.7157,0.6084,"Expanding, tuned"
+2026 test,actual,price,LEAR,VIC1,32.7396,65.225,0.6007,"Expanding, tuned"
+2026 test,actual,price,LEAR,SA1,60.1725,451.1766,0.5875,"Expanding, tuned"
+2026 test,actual,demand,Chronos-2,NSW1,180.5923,269.3314,0.3244,Zero-shot
+2026 test,actual,demand,Chronos-2,VIC1,174.0379,253.7953,0.3687,Zero-shot
+2026 test,actual,demand,Chronos-2,SA1,58.7302,83.0072,0.3484,Zero-shot
+2026 test,actual,price,Chronos-2,NSW1,20.7576,175.3381,0.4787,Zero-shot
+2026 test,actual,price,Chronos-2,VIC1,23.6675,61.3023,0.4342,Zero-shot
+2026 test,actual,price,Chronos-2,SA1,50.5001,448.8115,0.4931,Zero-shot
+2026 test,forecast,price,Seasonal naive,NSW1,43.3596,252.9304,1.0,Benchmark
+2026 test,forecast,price,Seasonal naive,VIC1,54.5035,101.7252,1.0,Benchmark
+2026 test,forecast,price,Seasonal naive,SA1,102.419,646.7879,1.0,Benchmark
+2026 test,forecast,price,LEAR,NSW1,27.8422,178.5627,0.6421,"Expanding, tuned"
+2026 test,forecast,price,LEAR,VIC1,34.8882,67.5213,0.6401,"Expanding, tuned"
+2026 test,forecast,price,LEAR,SA1,60.025,451.3361,0.5861,"Expanding, tuned"
+2026 test,forecast,price,LightGBM,NSW1,27.2775,178.2336,0.6291,"Expanding, tuned"
+2026 test,forecast,price,LightGBM,VIC1,33.1119,67.0911,0.6075,"Expanding, tuned"
+2026 test,forecast,price,LightGBM,SA1,56.3569,451.1368,0.5503,"Expanding, tuned"
+2026 test,forecast,price,Chronos-2,NSW1,22.9107,176.6707,0.5284,Zero-shot
+2026 test,forecast,price,Chronos-2,VIC1,27.5305,64.4257,0.5051,Zero-shot
+2026 test,forecast,price,Chronos-2,SA1,52.2704,449.2516,0.5104,Zero-shot

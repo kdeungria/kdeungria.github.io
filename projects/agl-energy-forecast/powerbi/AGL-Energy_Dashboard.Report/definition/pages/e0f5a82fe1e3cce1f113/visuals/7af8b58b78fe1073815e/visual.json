@@ -1,0 +1,50 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "7af8b58b78fe1073815e",
+  "position": {
+    "x": 16,
+    "y": 606,
+    "z": 14000,
+    "height": 88,
+    "width": 1248,
+    "tabOrder": 14000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Key takeaway",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI Semibold",
+                      "fontSize": "12pt",
+                      "color": "#00205B"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Chronos-2 is the most accurate in New South Wales, Victoria and South Australia, for both demand and price, so one model can serve the whole book. LightGBM is a close second in South Australia demand, which makes it a sound in-house fallback. Both ranges hold about 80% of actual prices in normal hours and at the evening peak, but only 25–43% in the most expensive 1% of half-hours, so price spikes have to be managed with hedging.",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "10pt",
+                      "color": "#1F2937"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

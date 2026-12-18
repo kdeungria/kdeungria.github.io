@@ -1,0 +1,107 @@
+relationship 29d1ad3b-9f01-41c6-b1d7-a931990d1bf1
+	joinOnDateBehavior: datePartOnly
+	fromColumn: forecast_test_30min.interval_end
+	toColumn: LocalDateTable_1cecd9d1-4dc7-4766-bfac-b829ac69702b.Date
+
+relationship d0e4ef1d-a8be-a241-acb0-69a0947d27ce
+	fromColumn: market_daily.region
+	toColumn: dim_region.region
+
+relationship ac43b5af-d276-5718-16a6-456487bb4cb5
+	fromColumn: forecast_test_30min.region
+	toColumn: dim_region.region
+
+relationship 90d78b01-bb6f-e8b9-0b38-9b364903c662
+	fromColumn: model_scores.region
+	toColumn: dim_region.region
+
+relationship be19a57a-72b4-bdd8-1b2e-e080800bf586
+	fromColumn: interval_coverage.region
+	toColumn: dim_region.region
+
+relationship b89de3dd-375d-b603-8f16-14eee9108c3a
+	fromColumn: position_2026.region
+	toColumn: dim_region.region
+
+relationship e191c5a6-a242-5a49-7274-13b4b65856d2
+	fromColumn: cost_2026_daily.region
+	toColumn: dim_region.region
+
+relationship 74e19be7-607a-2a3a-7612-92f252840a2d
+	fromColumn: sim_years.region
+	toColumn: dim_region.region
+
+relationship 9c845987-465d-be27-7426-d56faddea2cc
+	fromColumn: sim_margins.region
+	toColumn: dim_region.region
+
+relationship bf61438d-d6df-de6b-e4cf-9275d3d93c97
+	fromColumn: sim_quarters.region
+	toColumn: dim_region.region
+
+relationship 34b93dc5-dd61-dabc-e25f-f73b13e9e5a5
+	fromColumn: risk_summary.region
+	toColumn: dim_region.region
+
+relationship 704ee02f-89c6-0d11-4ef9-0c93ca87ec56
+	fromColumn: monthly_cvar.region
+	toColumn: dim_region.region
+
+relationship 7330237d-cb11-50b6-feec-f7b0b0d73df9
+	fromColumn: hedge_grid.region
+	toColumn: dim_region.region
+
+relationship f0197838-28ae-8c7c-f00a-9b0aa69ba55b
+	fromColumn: hedge_strategies.region
+	toColumn: dim_region.region
+
+relationship b1916cf6-2cfb-2295-52de-99bde089098d
+	fromColumn: hedge_replay_daily.region
+	toColumn: dim_region.region
+
+relationship 76e69363-b50b-bf47-e5e5-a08dfcc9eada
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: aer_benchmark.region
+	toColumn: dim_region.region
+
+relationship a3e31f00-5842-38fb-5f21-e6810b1217cb
+	fromColumn: stress_tests.region
+	toColumn: dim_region.region
+
+relationship f250bba6-4922-83a4-c37a-db67f6d9227d
+	fromColumn: tornado.region
+	toColumn: dim_region.region
+
+relationship 1fd2e27d-f6a3-bf1c-dc64-1b8ce95e83ee
+	fromColumn: reverse_stress.region
+	toColumn: dim_region.region
+
+relationship 01bd1e54-dd52-5df4-ab4c-a5d1136b3b73
+	fromColumn: market_daily.date
+	toColumn: date.date
+
+relationship 41afb806-e5ac-1c86-f989-fc92452f9a39
+	fromColumn: forecast_test_30min.date
+	toColumn: date.date
+
+relationship 6aa2d5bd-e1b4-6029-c19f-9cf0420d24ca
+	fromColumn: cost_2026_daily.date
+	toColumn: date.date
+
+relationship 12e6d6e7-0597-12b2-3b87-f4edd599bdee
+	fromColumn: hedge_replay_daily.date
+	toColumn: date.date
+
+relationship bb768331-752e-ff90-4d77-4275b0639e08
+	fromColumn: forecast_test_30min.model
+	toColumn: Models.model
+
+relationship 9d58c9f3-3d36-ce57-8efd-8f3ebde721f1
+	fromColumn: model_scores.model
+	toColumn: Models.model
+
+relationship cead5fce-cc54-28bd-d815-b96bda0db081
+	fromColumn: interval_coverage.model
+	toColumn: Models.model
+

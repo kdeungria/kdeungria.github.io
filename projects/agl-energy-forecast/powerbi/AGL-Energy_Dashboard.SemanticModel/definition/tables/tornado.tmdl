@@ -1,0 +1,53 @@
+table tornado
+	lineageTag: e73334d3-abbe-4bcb-9466-7e34d56c7395
+
+	column region
+		dataType: string
+		lineageTag: adf1ab8d-0505-4ed5-a97a-f0c463af9412
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column assumption
+		dataType: string
+		lineageTag: 14440f48-548f-4d55-9ad6-e65ccdd2a6d3
+		summarizeBy: none
+		sourceColumn: assumption
+
+		annotation SummarizationSetBy = Automatic
+
+	column low_m
+		dataType: double
+		lineageTag: 906aec0d-e6be-4b93-9d58-a0fb004976d6
+		summarizeBy: sum
+		sourceColumn: low_m
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column high_m
+		dataType: double
+		lineageTag: f6351772-d650-4044-bd76-9b6197c1c64b
+		summarizeBy: sum
+		sourceColumn: high_m
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition tornado = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\monsk\Desktop\Work\Portfolio\kdeungria.github.io\projects\agl-energy-forecast\data\powerbi\tornado.csv"),[Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"region", type text}, {"assumption", type text}, {"low_m", type number}, {"high_m", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

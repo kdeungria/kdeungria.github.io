@@ -1,0 +1,91 @@
+table hedge_strategies
+	lineageTag: b7294f00-7415-4333-aa07-ce15831c877f
+
+	column region
+		dataType: string
+		lineageTag: 9a8eb9e5-f904-494f-8e63-b463394caf3c
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column strategy
+		dataType: string
+		lineageTag: b19cfc04-d42e-422f-b5cf-dd118fb50d71
+		summarizeBy: none
+		sourceColumn: strategy
+
+		annotation SummarizationSetBy = Automatic
+
+	column swap_mw
+		dataType: double
+		lineageTag: 19f3208a-672d-4435-b033-61e0b5708b8f
+		summarizeBy: sum
+		sourceColumn: swap_mw
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cap_mw
+		dataType: double
+		lineageTag: 91320506-5a93-45b9-b13b-407a46c944f2
+		summarizeBy: sum
+		sourceColumn: cap_mw
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column expected_cost_per_mwh
+		dataType: double
+		lineageTag: a2cf46cf-6650-4299-8222-e0de9d60e7be
+		summarizeBy: sum
+		sourceColumn: expected_cost_per_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column var_per_mwh
+		dataType: double
+		lineageTag: f3f477fe-6f40-4fa0-8845-332cf0d1a723
+		summarizeBy: sum
+		sourceColumn: var_per_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cvar_per_mwh
+		dataType: double
+		lineageTag: 11ad8c63-10b7-41a2-8f27-36d7c4279be2
+		summarizeBy: sum
+		sourceColumn: cvar_per_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column contract_prices
+		dataType: string
+		lineageTag: 856375d2-10ed-4df3-8687-cc5dcade1562
+		summarizeBy: none
+		sourceColumn: contract_prices
+
+		annotation SummarizationSetBy = Automatic
+
+	partition hedge_strategies = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\monsk\Desktop\Work\Portfolio\kdeungria.github.io\projects\agl-energy-forecast\data\powerbi\hedge_strategies.csv"),[Delimiter=",", Columns=8, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"region", type text}, {"strategy", type text}, {"swap_mw", type number}, {"cap_mw", type number}, {"expected_cost_per_mwh", type number}, {"var_per_mwh", type number}, {"cvar_per_mwh", type number}, {"contract_prices", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

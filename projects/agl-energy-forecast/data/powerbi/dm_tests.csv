@@ -1,0 +1,33 @@
+row_model,column_model,p_value,target
+Seasonal naive,GAM,0.8321,demand
+Seasonal naive,SARIMAX,0.9721,demand
+Seasonal naive,LightGBM,1.0,demand
+Seasonal naive,Chronos-2,1.0,demand
+GAM,Seasonal naive,0.1679,demand
+GAM,SARIMAX,0.8974,demand
+GAM,LightGBM,1.0,demand
+GAM,Chronos-2,1.0,demand
+SARIMAX,Seasonal naive,0.0279,demand
+SARIMAX,GAM,0.1026,demand
+SARIMAX,LightGBM,1.0,demand
+SARIMAX,Chronos-2,1.0,demand
+LightGBM,Seasonal naive,0.0,demand
+LightGBM,GAM,0.0,demand
+LightGBM,SARIMAX,0.0,demand
+LightGBM,Chronos-2,1.0,demand
+Chronos-2,Seasonal naive,0.0,demand
+Chronos-2,GAM,0.0,demand
+Chronos-2,SARIMAX,0.0,demand
+Chronos-2,LightGBM,0.0,demand
+Seasonal naive,LightGBM,1.0,price
+Seasonal naive,LEAR,1.0,price
+Seasonal naive,Chronos-2,1.0,price
+LightGBM,Seasonal naive,0.0,price
+LightGBM,LEAR,0.0,price
+LightGBM,Chronos-2,1.0,price
+LEAR,Seasonal naive,0.0,price
+LEAR,LightGBM,1.0,price
+LEAR,Chronos-2,1.0,price
+Chronos-2,Seasonal naive,0.0,price
+Chronos-2,LightGBM,0.0,price
+Chronos-2,LEAR,0.0,price

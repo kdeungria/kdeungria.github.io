@@ -1,0 +1,44 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-PH
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["dim_region","aer_benchmark","cost_2026_daily","dm_tests","forecast_test_30min","hedge_grid","hedge_replay_daily","hedge_strategies","interval_coverage","market_daily","model_scores","monthly_cvar","position_2026","reverse_stress","risk_summary","sim_quarters","sim_years","spot_exposure","stress_tests","tornado","sim_margins","_Measures"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table dim_region
+ref table aer_benchmark
+ref table cost_2026_daily
+ref table DateTableTemplate_ab709694-c688-4f18-9df2-b8f14202f8a6
+ref table dm_tests
+ref table forecast_test_30min
+ref table LocalDateTable_1cecd9d1-4dc7-4766-bfac-b829ac69702b
+ref table hedge_grid
+ref table hedge_replay_daily
+ref table hedge_strategies
+ref table interval_coverage
+ref table market_daily
+ref table model_scores
+ref table monthly_cvar
+ref table position_2026
+ref table reverse_stress
+ref table risk_summary
+ref table sim_quarters
+ref table sim_years
+ref table spot_exposure
+ref table stress_tests
+ref table tornado
+ref table sim_margins
+ref table date
+ref table Models
+ref table _Measures
+
+ref cultureInfo en-US
+

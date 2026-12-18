@@ -1,0 +1,47 @@
+table Models
+	lineageTag: c0bd1b91-ed3e-4ff6-93b4-b587f6d99312
+
+	column model
+		lineageTag: be3e52c3-51e3-4962-963e-dae5cc816637
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [model]
+		sortByColumn: model_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_order
+		formatString: 0
+		lineageTag: 5e0ea79c-7135-4c10-9b04-5707809dcaa4
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [model_order]
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_type
+		lineageTag: d9134dbe-46c9-45d4-9c33-9be107b7d5e2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [model_type]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Models = calculated
+		mode: import
+		source =
+				
+				DATATABLE (
+				    "model", STRING, "model_order", INTEGER, "model_type", STRING,
+				    {
+				        { "Seasonal naive", 1, "Benchmark" },
+				        { "GAM", 2, "Statistical" },
+				        { "SARIMAX", 3, "Statistical" },
+				        { "LEAR", 4, "Statistical" },
+				        { "LightGBM", 5, "Machine learning" },
+				        { "Chronos-2", 6, "Foundation model (zero-shot)" }
+				    }
+				)
+
+	annotation PBI_Id = 9340d8cef5304c4cb0771772035d9dad
+

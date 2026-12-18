@@ -1,0 +1,62 @@
+table position_2026
+	lineageTag: 81db60ee-e6d1-46e6-aef2-4e9b3ed06c26
+
+	column region
+		dataType: string
+		lineageTag: 238cecf9-55de-4c7a-9ea4-de80223653ee
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: int64
+		formatString: 0
+		lineageTag: d886a38a-1706-4c5e-af04-1791d40ca0a0
+		summarizeBy: sum
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column hour
+		dataType: int64
+		formatString: 0
+		lineageTag: c9f1ee93-b690-4e6f-aa34-31856d4bd197
+		summarizeBy: sum
+		sourceColumn: hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column net_mw
+		dataType: double
+		lineageTag: 5c8ac58b-8910-401d-833b-95f5c360a96d
+		summarizeBy: sum
+		sourceColumn: net_mw
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Month name' = FORMAT ( DATE ( 2026, position_2026[month], 1 ), "mmm" )
+		lineageTag: d5d4b98a-bef7-4a76-a187-a1028fb32bcc
+		summarizeBy: none
+		sortByColumn: month
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	partition position_2026 = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\monsk\Desktop\Work\Portfolio\kdeungria.github.io\projects\agl-energy-forecast\data\powerbi\position_2026.csv"),[Delimiter=",", Columns=4, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"region", type text}, {"month", Int64.Type}, {"hour", Int64.Type}, {"net_mw", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

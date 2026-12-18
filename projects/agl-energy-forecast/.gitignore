@@ -1,0 +1,19 @@
+# Data: rebuilt by python/01_download.py and notebooks/01_data_preparation.ipynb.
+# Only the small Power BI extracts in data/powerbi/ are committed, so the dashboard opens with data.
+data/*
+!data/powerbi/
+
+# Power BI project (.pbip): local cache and per-machine settings
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
+
+# Python and Jupyter
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+*.tmp
+
+# OS clutter
+.DS_Store
+Thumbs.db
+desktop.ini

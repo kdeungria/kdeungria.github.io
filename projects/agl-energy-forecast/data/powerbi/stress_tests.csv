@@ -1,0 +1,49 @@
+scenario,region,book,expected_cost_m,cvar95_m,base_cost_m,added_cost_m
+Base,NSW1,Unhedged,310.0,372.23,310.0,0.0
+Base,NSW1,Hedged book,311.56,363.98,311.56,0.0
+Base,VIC1,Unhedged,171.82,266.18,171.82,0.0
+Base,VIC1,Hedged book,171.97,265.5,171.97,0.0
+Base,SA1,Unhedged,414.47,559.27,414.47,0.0
+Base,SA1,Hedged book,426.48,460.94,426.48,0.0
+Heatwave,NSW1,Unhedged,309.89,371.84,310.0,-0.11
+Heatwave,NSW1,Hedged book,311.59,363.9,311.56,0.03
+Heatwave,VIC1,Unhedged,174.19,268.41,171.82,2.37
+Heatwave,VIC1,Hedged book,174.33,267.72,171.97,2.36
+Heatwave,SA1,Unhedged,430.07,573.93,414.47,15.6
+Heatwave,SA1,Hedged book,433.08,467.52,426.48,6.6
+Heatwave + unit trip,NSW1,Unhedged,310.15,372.11,310.0,0.16
+Heatwave + unit trip,NSW1,Hedged book,311.86,364.17,311.56,0.3
+Heatwave + unit trip,VIC1,Unhedged,177.47,271.69,171.82,5.65
+Heatwave + unit trip,VIC1,Hedged book,177.61,270.99,171.97,5.64
+Heatwave + unit trip,SA1,Unhedged,433.85,577.71,414.47,19.39
+Heatwave + unit trip,SA1,Hedged book,436.86,471.3,426.48,10.38
+"Gas shock, with admin pricing",NSW1,Unhedged,476.85,532.6,310.0,166.85
+"Gas shock, with admin pricing",NSW1,Hedged book,465.9,512.22,311.56,154.34
+"Gas shock, with admin pricing",VIC1,Unhedged,177.31,267.9,171.82,5.49
+"Gas shock, with admin pricing",VIC1,Hedged book,176.32,266.03,171.97,4.35
+"Gas shock, with admin pricing",SA1,Unhedged,561.14,682.68,414.47,146.67
+"Gas shock, with admin pricing",SA1,Hedged book,473.72,499.27,426.48,47.24
+"Gas shock, no admin pricing",NSW1,Unhedged,437.56,493.31,310.0,127.56
+"Gas shock, no admin pricing",NSW1,Hedged book,427.42,473.74,311.56,115.86
+"Gas shock, no admin pricing",VIC1,Unhedged,173.65,264.24,171.82,1.83
+"Gas shock, no admin pricing",VIC1,Hedged book,172.83,262.54,171.97,0.86
+"Gas shock, no admin pricing",SA1,Unhedged,555.13,676.67,414.47,140.67
+"Gas shock, no admin pricing",SA1,Hedged book,461.3,486.84,426.48,34.81
+Early closure,NSW1,Unhedged,839.06,1168.59,310.0,529.06
+Early closure,NSW1,Hedged book,840.62,1154.2,311.56,529.06
+Early closure,VIC1,Unhedged,393.34,586.36,171.82,221.52
+Early closure,VIC1,Hedged book,393.49,584.44,171.97,221.52
+Early closure,SA1,Unhedged,405.54,605.34,414.47,-8.93
+Early closure,SA1,Hedged book,417.55,494.81,426.48,-8.93
+High-renewables spring,NSW1,Unhedged,313.75,374.54,310.0,3.75
+High-renewables spring,NSW1,Hedged book,315.31,364.92,311.56,3.75
+High-renewables spring,VIC1,Unhedged,176.66,272.25,171.82,4.85
+High-renewables spring,VIC1,Hedged book,176.82,271.4,171.97,4.85
+High-renewables spring,SA1,Unhedged,409.16,553.43,414.47,-5.31
+High-renewables spring,SA1,Hedged book,421.17,455.07,426.48,-5.31
+More unit failures,NSW1,Unhedged,357.97,475.87,310.0,47.97
+More unit failures,NSW1,Hedged book,359.53,467.9,311.56,47.97
+More unit failures,VIC1,Unhedged,196.07,307.82,171.82,24.26
+More unit failures,VIC1,Hedged book,196.23,307.02,171.97,24.26
+More unit failures,SA1,Unhedged,414.05,564.47,414.47,-0.42
+More unit failures,SA1,Hedged book,426.07,460.85,426.48,-0.42

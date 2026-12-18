@@ -1,0 +1,16 @@
+requests
+pandas
+numpy
+duckdb
+openpyxl
+holidays
+matplotlib
+scipy
+statsmodels
+scikit-learn
+pygam
+lightgbm
+optuna
+arch
+chronos-forecasting
+jupyterlab

@@ -1,0 +1,55 @@
+table monthly_cvar
+	lineageTag: 49129870-dc54-4873-98a2-8a1b12d72926
+
+	column region
+		dataType: string
+		lineageTag: 6d898694-1a4b-4d63-a68d-87b90bd3a0b4
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_order
+		dataType: int64
+		formatString: 0
+		lineageTag: b3f32c76-6e9c-452b-9664-392e2b02b4c0
+		summarizeBy: sum
+		sourceColumn: month_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: string
+		lineageTag: 010f18a4-20ec-46d0-8777-561a1d54dd8a
+		summarizeBy: none
+		sourceColumn: month
+		sortByColumn: month_order
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column cvar95_m
+		dataType: double
+		lineageTag: 2b8dd669-a181-4aa8-8c65-18875f957169
+		summarizeBy: sum
+		sourceColumn: cvar95_m
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition monthly_cvar = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\monsk\Desktop\Work\Portfolio\kdeungria.github.io\projects\agl-energy-forecast\data\powerbi\monthly_cvar.csv"),[Delimiter=",", Columns=4, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"region", type text}, {"month_order", Int64.Type}, {"month", type text}, {"cvar95_m", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

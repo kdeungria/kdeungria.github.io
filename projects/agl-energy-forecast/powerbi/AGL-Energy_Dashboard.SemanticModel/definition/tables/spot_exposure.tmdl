@@ -1,0 +1,75 @@
+table spot_exposure
+	lineageTag: c0af3e4b-5ecc-4063-8871-e426b8f70757
+
+	column model
+		dataType: string
+		lineageTag: fd3f5ea8-6dbb-4caf-b8b4-72b9c4bcd707
+		summarizeBy: none
+		sourceColumn: model
+
+		annotation SummarizationSetBy = Automatic
+
+	column mae_mw
+		dataType: double
+		lineageTag: ea2fd149-ab9d-4d4f-bd03-88287f6a8012
+		summarizeBy: sum
+		sourceColumn: mae_mw
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column mae_pct_of_demand
+		dataType: double
+		lineageTag: d009e997-3e86-4377-bc22-567737ee9769
+		summarizeBy: sum
+		sourceColumn: mae_pct_of_demand
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column misforecast_twh
+		dataType: double
+		lineageTag: f843ab0c-e65d-445d-949f-9598e705944a
+		summarizeBy: sum
+		sourceColumn: misforecast_twh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column agl_share_aud_m
+		dataType: double
+		lineageTag: 26350102-5d38-4d3f-afe1-aac0e59d4add
+		summarizeBy: sum
+		sourceColumn: agl_share_aud_m
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column exposure_cut_pct
+		dataType: double
+		lineageTag: 47ae224c-2ca0-40c6-8e6d-5fe2bc51c3f8
+		summarizeBy: sum
+		sourceColumn: exposure_cut_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition spot_exposure = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\monsk\Desktop\Work\Portfolio\kdeungria.github.io\projects\agl-energy-forecast\data\powerbi\spot_exposure.csv"),[Delimiter=",", Columns=6, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"model", type text}, {"mae_mw", type number}, {"mae_pct_of_demand", type number}, {"misforecast_twh", type number}, {"agl_share_aud_m", type number}, {"exposure_cut_pct", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

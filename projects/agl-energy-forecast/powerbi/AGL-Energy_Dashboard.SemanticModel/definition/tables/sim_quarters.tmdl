@@ -1,0 +1,81 @@
+table sim_quarters
+	lineageTag: f6c68701-9be6-4cf0-a8fc-2bc08a552c80
+
+	column region
+		dataType: string
+		lineageTag: 02d03b0b-88b5-4281-81a4-ea147288f664
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column sim
+		dataType: int64
+		formatString: 0
+		lineageTag: 99a13867-9687-42f0-a723-3abba45137f1
+		summarizeBy: sum
+		sourceColumn: sim
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter
+		dataType: string
+		lineageTag: 8c4a204c-dc8e-4f97-a4a2-dfa1bf6dccf4
+		summarizeBy: none
+		sourceColumn: quarter
+		sortByColumn: quarter_order
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter_order
+		dataType: int64
+		formatString: 0
+		lineageTag: bafcfe93-d824-4322-bde7-61d425d12790
+		summarizeBy: sum
+		sourceColumn: quarter_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column load_mwh
+		dataType: double
+		lineageTag: 7edfc8e5-52b8-411e-a284-4817b094893d
+		summarizeBy: sum
+		sourceColumn: load_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cost_unhedged
+		dataType: int64
+		formatString: 0
+		lineageTag: 3cf0de63-54fd-42f1-9305-daaec1f308fa
+		summarizeBy: sum
+		sourceColumn: cost_unhedged
+
+		annotation SummarizationSetBy = Automatic
+
+	column cost_per_mwh = DIVIDE ( sim_quarters[cost_unhedged], sim_quarters[load_mwh] )
+		lineageTag: 46f1175b-47ee-424e-931f-73e5b3f4da76
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition sim_quarters = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\monsk\Desktop\Work\Portfolio\kdeungria.github.io\projects\agl-energy-forecast\data\powerbi\sim_quarters.csv"),[Delimiter=",", Columns=6, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"region", type text}, {"sim", Int64.Type}, {"quarter", type text}, {"quarter_order", Int64.Type}, {"load_mwh", type number}, {"cost_unhedged", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

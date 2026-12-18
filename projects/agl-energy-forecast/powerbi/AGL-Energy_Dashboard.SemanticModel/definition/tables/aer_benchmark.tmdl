@@ -1,0 +1,83 @@
+table aer_benchmark
+	lineageTag: a2c7ef88-6b1c-4893-a57b-49e95be74017
+
+	column region
+		dataType: string
+		lineageTag: 0a91ed5a-8789-406a-9a75-0b50b4df226e
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column contract_prices
+		dataType: string
+		lineageTag: 17283ea3-c1aa-402b-8fce-6ab46ca1f325
+		summarizeBy: none
+		sourceColumn: contract_prices
+
+		annotation SummarizationSetBy = Automatic
+
+	column our_wec_p50
+		dataType: double
+		lineageTag: 59a4f331-7ebe-40b5-a69c-7da44a5ae8d4
+		summarizeBy: sum
+		sourceColumn: our_wec_p50
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column our_wec_p75
+		dataType: double
+		lineageTag: f3c2bfaf-7433-40f4-ac8b-aa420b2c7c25
+		summarizeBy: sum
+		sourceColumn: our_wec_p75
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column our_wec_real_fy26
+		dataType: double
+		lineageTag: faaaabc6-346c-46a8-bfb8-484eed75692c
+		summarizeBy: sum
+		sourceColumn: our_wec_real_fy26
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column published_wec
+		dataType: double
+		lineageTag: d9e03dcf-c6da-4dd6-9ec2-f6534d6d6584
+		summarizeBy: sum
+		sourceColumn: published_wec
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gap_p75_pct
+		dataType: double
+		lineageTag: d63cd015-6e0d-4fe0-8e76-8848fa91069c
+		summarizeBy: sum
+		sourceColumn: gap_p75_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition aer_benchmark = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\monsk\Desktop\Work\Portfolio\kdeungria.github.io\projects\agl-energy-forecast\data\powerbi\aer_benchmark.csv"),[Delimiter=",", Columns=7, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"region", type text}, {"contract_prices", type text}, {"our_wec_p50", type number}, {"our_wec_p75", type number}, {"our_wec_real_fy26", type number}, {"published_wec", type number}, {"gap_p75_pct", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
